@@ -1,5 +1,5 @@
 skip_if_no_dcmstan <- function() {
-  skip_if_not_installed("dcmstan", "0.1.1.9001")
+  testthat::skip_if_not_installed("dcmstan", "0.1.1.9001")
 }
 
 # one item for each attribute, and then items that measure multiple attributes
@@ -123,4 +123,35 @@ test_responses <- function(spec) {
   responses <- matrix(rep(0:1, each = length(items)), nrow = 2, byrow = TRUE)
   colnames(responses) <- items
   tibble::as_tibble(responses)
+}
+
+# compare our calculations to the stan code, using generated parameter values
+expect_matches_stan <- function(spec, info, n = 3) {
+  params <- dcm_parameters(spec)
+  draws <- draw_parameters(params, n = n)
+  profiles <- as.matrix(dcmstan::create_profiles(spec))
+  qmatrix <- as.matrix(spec@qmatrix)
+
+  for (i in seq_len(n)) {
+    stan <- stan_probabilities(spec, draws$values[i, ], draws$Vc[i, ])
+    item_prob <- item_probabilities(
+      params,
+      draws$values[i, ],
+      profiles = profiles,
+      qmatrix = qmatrix,
+      model = spec@measurement_model@model
+    )
+    class_prob <- class_probabilities(
+      params,
+      draws$values[i, ],
+      class_prob = draws$Vc[i, ],
+      profiles = profiles,
+      model = spec@structural_model@model
+    )
+
+    testthat::expect_false(anyNA(stan$pi), info = info)
+    testthat::expect_equal(item_prob, stan$pi, info = info)
+    testthat::expect_equal(class_prob, stan$Vc, info = info)
+    testthat::expect_equal(sum(class_prob), 1, info = info)
+  }
 }

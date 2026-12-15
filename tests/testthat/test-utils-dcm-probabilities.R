@@ -1,33 +1,3 @@
-expect_matches_stan <- function(spec, info, n = 3) {
-  params <- dcm_parameters(spec)
-  draws <- draw_parameters(params, n = n)
-  profiles <- as.matrix(dcmstan::create_profiles(spec))
-  qmatrix <- as.matrix(spec@qmatrix)
-
-  for (i in seq_len(n)) {
-    stan <- stan_probabilities(spec, draws$values[i, ], draws$Vc[i, ])
-    item_prob <- item_probabilities(
-      params,
-      draws$values[i, ],
-      profiles = profiles,
-      qmatrix = qmatrix,
-      model = spec@measurement_model@model
-    )
-    class_prob <- class_probabilities(
-      params,
-      draws$values[i, ],
-      class_prob = draws$Vc[i, ],
-      profiles = profiles,
-      model = spec@structural_model@model
-    )
-
-    expect_false(anyNA(stan$pi), info = info)
-    expect_equal(item_prob, stan$pi, info = info)
-    expect_equal(class_prob, stan$Vc, info = info)
-    expect_equal(sum(class_prob), 1, info = info)
-  }
-}
-
 test_that("probabilities match the stan code", {
   skip_if_no_dcmstan()
   skip_on_cran()
