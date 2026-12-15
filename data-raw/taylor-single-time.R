@@ -138,18 +138,18 @@ example_dat <- expand_grid(
 
 # Estimate models --------------------------------------------------------------
 ## DCM
-initial_dcm <- measr_dcm(
+initial_dcm <- dcm_estimate(
+  dcm_specify(qmatrix = qmatrix),
   data = example_dat,
-  qmatrix = qmatrix,
-  resp_id = "resp_id",
-  type = "lcdm",
+  identifier = "resp_id",
   backend = "cmdstanr",
+  method = "mcmc",
   chains = 4,
   parallel_chains = 4,
   seed = 121389,
   iter_warmup = 1500,
   iter_sampling = 500,
-  file = here("fits", "data", "initial-lcdm")
+  file = here("data-raw", "fits", "taylor-initial-lcdm")
 )
 
 ## IRT
@@ -172,9 +172,10 @@ initial_irt <- mirt(
 # Identify albums --------------------------------------------------------------
 irt_theta <- fscores(initial_irt) %>%
   as_tibble(.name_repair = ~"theta") %>%
-  rowid_to_column(var = "resp_id")
+  rowid_to_column(var = "resp_id") |>
+  mutate(theta = as.numeric(theta))
 
-dcm_profile <- predict(initial_dcm, summary = FALSE) |>
+dcm_profile <- score(initial_dcm, summary = FALSE) |>
   pluck("attribute_probabilities") |>
   mutate(across(where(posterior::is_rvar), posterior::E)) |>
   mutate(across(where(is.double), \(x) case_when(x < 0.5 ~ 0L, x >= 0.5 ~ 1L)))
@@ -206,7 +207,8 @@ resp_albums <- tribble(
   "folklore"                      , "folklore"       , "check"      , "check"     , "check" ,
   "evermore"                      , "evermore"       , "check"      , "check"     , "check" ,
   "Midnights"                     , "Midnights"      , "check"      , "xmark"     , "check" ,
-  "THE TORTURED POETS DEPARTMENT" , "TTPD"           , "check"      , "xmark"     , "check"
+  "THE TORTURED POETS DEPARTMENT" , "TTPD"           , "check"      , "xmark"     , "check" ,
+  "The Life of a Showgirl"        , "TLOAS"          , "xmark"      , "check"     , "check"
 ) |>
   mutate(across(-c(album, era), \(x) {
     case_when(x == "xmark" ~ 0L, x == "check" ~ 1L)
@@ -220,6 +222,7 @@ resp_albums <- tribble(
       era == "1989" ~ -1.000,
       era == "reputation" ~ -0.4170,
       era == "evermore" ~ -0.200,
+      era == "TLOAS" ~ 0.100,
       era == "Fearless (TV)" ~ 0.317,
       era == "Lover" ~ 0.817,
       era == "Midnights" ~ 1.350,
@@ -237,7 +240,7 @@ resp_albums <- tribble(
   mutate(
     selection = map2(resp, target_theta, \(r, t) {
       r |>
-        slice_min(n = 1, order_by = abs(theta - t), with_ties = FALSE)
+        slice_min(order_by = abs(theta - t), n = 1, with_ties = FALSE)
     })
   ) |>
   unnest(selection) |>
@@ -253,6 +256,76 @@ resp_albums <- tribble(
   )
 
 # Taylor-fy the data -----------------------------------------------------------
+library(rvest)
+library(glue)
+
+scrape_year_old <- function(year) {
+  url <- glue(
+    "https://bestsellingalbums.org/year-end/Billboard_Top_Albums_{year}"
+  )
+  message("Fetching ", year)
+
+  page <- read_html(url)
+
+  page |>
+    html_element("table") |>
+    html_table(header = TRUE) |>
+    mutate(
+      across(where(is.character), str_squish),
+      across(where(is.character), str_to_title)
+    )
+}
+scrape_year_new <- function(year, n_albums = 200) {
+  message("Fetching ", year)
+
+  url <- glue("https://bestsellingalbums.org/year/{year}")
+  pages <- list()
+
+  # 50 albums per page, so keep following pagination until we have enough
+  while (!is.na(url) && sum(map_int(pages, nrow)) < n_albums) {
+    page <- read_html(url)
+
+    rows <- page |>
+      html_element("table.artist-album-table") |>
+      html_elements("tbody tr")
+
+    pages <- append(
+      pages,
+      list(tibble(
+        Rank = rows |>
+          html_element("td.artist-rank") |>
+          html_text2(),
+        Artist = rows |>
+          html_element("td.artist-album-title span a") |>
+          html_text2(),
+        Album = rows |>
+          html_element("td.artist-album-title b") |>
+          html_text2(),
+        Released = rows |>
+          html_element("span.artist-album-year") |>
+          html_text2()
+      ))
+    )
+
+    next_page <- page |>
+      html_element("nav.pagination a[rel='next']") |>
+      html_attr("href")
+    url <- if (is.na(next_page)) NA_character_ else url_absolute(next_page, url)
+  }
+
+  pages |>
+    list_rbind() |>
+    mutate(across(c(Rank, Released), as.integer)) |>
+    filter(Rank <= n_albums) |>
+    mutate(
+      across(where(is.character), str_squish),
+      across(where(is.character), str_to_title)
+    )
+}
+
+
+library(billboard)
+
 access_token <- get_spotify_access_token()
 playlists <- c(
   "Hot Hits USA" = "37i9dQZF1DX0kbJZpiYdZl",
