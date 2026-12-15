@@ -130,3 +130,95 @@ test_that("priors that don't fit the model are rejected", {
   spec@priors <- dcmstan::default_dcm_priors(dcmstan::lcdm())
   expect_error(dcm_parameters(spec), "no prior for \"Vc\"")
 })
+
+test_that("draws meet the constraints in the stan code", {
+  skip_if_no_dcmstan()
+  set.seed(1213)
+
+  for (strc in c("hdcm_chain", "hdcm_converge", "hdcm_diverge", "bayesnet",
+                 "bayesnet_converge", "loglinear")) {
+    spec <- test_spec(dcmstan::lcdm(), structural_models()[[strc]])
+    draws <- draw_parameters(dcm_parameters(spec), n = 200)
+    values <- draws$values[, colnames(draws$values) != "Vc"]
+    expect_false(anyNA(values))
+
+    # evaluate the bounds that are declared in the model, e.g.,
+    # real<lower=-1 * min([l1_11,l1_12])> l1_212;
+    code <- grep("<lower=", stan_block(spec, "parameters"), value = TRUE)
+    expect_gt(length(code), 0)
+    for (i in code) {
+      bound <- gsub("^.*<lower=(.*)>.*$", "\\1", i)
+      bound <- gsub("min\\(\\[(.*)\\]\\)", "pmin(\\1)", bound)
+      name <- gsub("^.* ([^ ]+);$", "\\1", i)
+      bound <- eval(str2lang(bound), as.data.frame(values))
+      expect_true(all(values[, name] >= bound - 1e-12), info = paste(strc, i))
+    }
+  }
+})
+
+test_that("main effects and interactions follow their joint distribution", {
+  skip_if_no_dcmstan()
+  set.seed(1213)
+
+  spec <- test_spec(qmatrix = test_qmatrix(2),
+                    structural = dcmstan::independent())
+  draws <- draw_parameters(dcm_parameters(spec), n = 1e5)$values
+
+  # numerically integrate over both main effects. each combination is weighted
+  # by the probability of an interaction that meets the constraint
+  p <- (seq_len(1000) - 0.5) / 1000
+  grid <- expand.grid(x = qlnorm(p), y = qlnorm(p))
+  smallest <- pmin(grid$x, grid$y)
+  weight <- pnorm(smallest / 2)
+  interaction <- 2 * dnorm(smallest / 2) / weight
+
+  expect_equal(mean(log(draws[, "l3_11"])), weighted.mean(log(grid$x), weight),
+               tolerance = 0.05)
+  expect_equal(mean(pmin(draws[, "l3_11"], draws[, "l3_12"])),
+               weighted.mean(smallest, weight), tolerance = 0.02)
+  expect_equal(mean(draws[, "l3_212"]), weighted.mean(interaction, weight),
+               tolerance = 0.02)
+
+  # parameters that aren't part of the constraint follow the prior
+  draws <- draws[1:5000, ]
+  expect_gt(ks.test(draws[, "l1_11"], "plnorm")$p.value, 1e-4)
+  expect_gt(ks.test(draws[, "l3_0"], "pnorm", 0, 2)$p.value, 1e-4)
+  expect_gt(ks.test(draws[, "eta[1]"], "punif")$p.value, 1e-4)
+})
+
+test_that("class probabilities follow the dirichlet prior", {
+  skip_if_no_dcmstan()
+  set.seed(1213)
+
+  spec <- test_spec(
+    dcmstan::dina(),
+    qmatrix = test_qmatrix(2),
+    priors = dcmstan::prior_string("dirichlet([1, 2, 3, 4]')",
+                                   type = "structural")
+  )
+  draws <- draw_parameters(dcm_parameters(spec), n = 1e4)
+  expect_equal(colMeans(draws$Vc), 1:4 / 10, tolerance = 0.02)
+  expect_true(all(is.na(draws$values[, "Vc"])))
+
+  spec <- test_spec(dcmstan::dina(), dcmstan::independent())
+  expect_null(draw_parameters(dcm_parameters(spec), n = 1)$Vc)
+})
+
+test_that("a single draw works", {
+  skip_if_no_dcmstan()
+  spec <- test_spec(dcmstan::lcdm(), dcmstan::bayesnet())
+  draws <- draw_parameters(dcm_parameters(spec), n = 1)
+  expect_equal(nrow(draws$values), 1)
+  expect_false(anyNA(draws$values))
+})
+
+test_that("priors that can't meet the constraints give an error", {
+  skip_if_no_dcmstan()
+  set.seed(1213)
+
+  spec <- test_spec(
+    priors = dcmstan::prior("normal(-50, 1)", type = "interaction")
+  )
+  expect_error(draw_parameters(dcm_parameters(spec), n = 1),
+               "Can't generate parameters that meet the constraints")
+})

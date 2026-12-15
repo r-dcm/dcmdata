@@ -206,3 +206,153 @@ add_bounds <- function(params, dcm_spec) {
 
   params
 }
+
+
+# Parameter values -------------------------------------------------------------
+
+#' Generate parameter values from the prior distributions
+#'
+#' @param params Model parameters, from `dcm_parameters()`.
+#' @param n The number of values to generate for each parameter.
+#' @param call The environment to report in error messages.
+#'
+#' @returns A list with two elements:
+#'   * `values`: A matrix with `n` rows and one column per parameter. For `Vc`,
+#'     the column is `NA`.
+#'   * `Vc`: A matrix with `n` rows and one column per class, or `NULL` if `Vc`
+#'     is not a parameter of the model.
+#' @noRd
+draw_parameters <- function(params, n, call = caller_env()) {
+  values <- matrix(
+    NA_real_,
+    nrow = n,
+    ncol = nrow(params),
+    dimnames = list(NULL, params$coefficient)
+  )
+
+  # parameters with constraints that depend on each other are drawn together
+  group <- ifelse(
+    is.na(params$child_id),
+    paste("item", params$item_id),
+    paste("child", params$child_id)
+  )
+  is_joint <- group %in% group[params$conditional] & lengths(params$att_id) > 0
+  for (i in unique(group[is_joint])) {
+    cols <- which(is_joint & group == i)
+    values[, cols] <- draw_joint(params[cols, ], n = n, call = call)
+  }
+
+  is_class <- params$coefficient == "Vc"
+  for (i in which(!is_joint & !is_class)) {
+    values[, i] <- sample_prior(
+      n,
+      params$prior[[i]],
+      lower = params$lower[i],
+      upper = params$upper[i],
+      call = call
+    )
+  }
+
+  class_prob <- if (any(is_class)) {
+    sample_dirichlet(n, params$prior[[which(is_class)]]$args[[1]])
+  }
+
+  list(values = values, Vc = class_prob)
+}
+
+#' Jointly generate main effects and interactions
+#'
+#' The lower bound of an interaction depends on the other parameters, such that
+#' mastering an additional attribute never decreases the log-odds. In 'Stan',
+#' the joint prior is therefore the product of the individual priors, limited
+#' to the combinations of values that meet all constraints. Generating the main
+#' effects and then generating interactions from a truncated distribution would
+#' not result in the same joint prior. Instead, we generate all parameters, and
+#' discard the full set of values if any of the constraints are not met.
+#'
+#' For efficiency, constraints are checked as each interaction is generated, so
+#' that the remaining interactions are only generated when they are needed.
+#'
+#' @param params A subset of rows from `dcm_parameters()` that are all for the
+#'   same item, or the same attribute in a Bayesian network.
+#' @param n The number of values to generate for each parameter.
+#' @param min_rate The minimum proportion of values that must meet the
+#'   constraints.
+#' @param call The environment to report in error messages.
+#'
+#' @returns A matrix with `n` rows and one column per parameter.
+#' @noRd
+draw_joint <- function(params, n, min_rate = 1e-6, call = caller_env()) {
+  values <- matrix(NA_real_, nrow = n, ncol = nrow(params))
+  constraints <- lapply(seq_len(nrow(params)), joint_constraints,
+                        params = params)
+  draw_order <- order(lengths(params$att_id))
+
+  n_good <- 0
+  n_attempt <- 0
+  while (n_good < n) {
+    # use the success rate so far to decide how many attempts are needed
+    rate <- max(n_good, 1) / max(n_attempt, 1)
+    size <- ceiling(min(max(1.2 * (n - n_good) / rate, 1000), 1e5))
+
+    draws <- matrix(NA_real_, nrow = size, ncol = nrow(params))
+    for (i in draw_order) {
+      draws[, i] <- sample_prior(
+        nrow(draws),
+        params$prior[[i]],
+        lower = params$lower[i],
+        upper = params$upper[i],
+        call = call
+      )
+      for (cols in constraints[[i]]) {
+        good <- rowSums(draws[, cols, drop = FALSE]) >= 0
+        draws <- draws[good, , drop = FALSE]
+      }
+    }
+
+    n_attempt <- n_attempt + size
+    n_new <- min(nrow(draws), n - n_good)
+    values[n_good + seq_len(n_new), ] <- draws[seq_len(n_new), ]
+    n_good <- n_good + n_new
+
+    too_rare <- n_attempt >= 1 / min_rate && n_good / n_attempt < min_rate
+    if (n_good < n && too_rare) {
+      cli::cli_abort(
+        c("Can't generate parameters that meet the constraints of the model.",
+          x = "The priors for {.val {params$coefficient}} rarely result in
+               values where mastering more attributes doesn't decrease the
+               log-odds.",
+          i = "Try using priors with larger main effects or smaller negative
+               interactions, or limiting the level of interactions."),
+        call = call
+      )
+    }
+  }
+
+  values
+}
+
+#' Identify the constraints for an interaction
+#'
+#' For each attribute in the interaction, the sum of all parameters that include
+#' that attribute, and no attributes outside of the interaction, must be
+#' positive.
+#'
+#' @param i The row number of the parameter in `params`.
+#' @param params A subset of rows from `dcm_parameters()`.
+#'
+#' @returns A list with the row numbers of the parameters that are included in
+#'   each constraint. The list is empty if there are no constraints.
+#' @noRd
+joint_constraints <- function(i, params) {
+  if (!params$conditional[i]) {
+    return(list())
+  }
+
+  atts <- params$att_id[[i]]
+  is_nested <- vapply(params$att_id, \(x) all(x %in% atts), logical(1))
+  lapply(atts, \(att) {
+    includes_att <- vapply(params$att_id, \(x) att %in% x, logical(1))
+    which(is_nested & includes_att)
+  })
+}
