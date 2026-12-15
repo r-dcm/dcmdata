@@ -80,3 +80,47 @@ stan_block <- function(spec, block) {
   code <- code[(start + 1):(min(end[end > start]) - 1)]
   trimws(gsub("//.*$", "", code))
 }
+
+# calculate `pi` and `Vc` by running the "transformed parameters" block of the
+# stan code in R. this only supports the syntax that is used by dcmstan
+stan_probabilities <- function(spec, values, class_prob = NULL) {
+  stan_data <- dcmstan::stan_data(
+    spec,
+    data = test_responses(spec),
+    identifier = NULL
+  )
+  profiles <- dcmstan::create_profiles(spec)
+  env <- new.env(parent = baseenv())
+  env$C <- nrow(profiles)
+  env$I <- nrow(spec@qmatrix)
+  env$A <- ncol(spec@qmatrix)
+  env$Xi <- stan_data$Xi
+  env$Alpha <- stan_data$Alpha
+  env$inv_logit <- stats::plogis
+  env$log_sum_exp <- \(x) log(sum(exp(x)))
+  env$Vc <- class_prob %||% double(env$C)
+  env$mu <- double(env$C)
+  env$pi <- matrix(NA_real_, nrow = env$I, ncol = env$C)
+
+  # define parameters, combining arrays (e.g., slip[1] and slip[2])
+  base <- gsub("\\[.*$", "", names(values))
+  for (i in setdiff(unique(base), "Vc")) {
+    env[[i]] <- unname(values[base == i])
+  }
+
+  code <- stan_block(spec, "transformed parameters")
+  # remove declarations, unless a value is also defined
+  code <- code[!grepl("^(simplex|vector|matrix)[^=]*;$", code)]
+  code <- gsub("^vector\\[C\\] ", "", code)
+  code <- gsub("for \\((.) in 1:(.)\\)", "for (\\1 in seq_len(\\2))", code)
+  eval(parse(text = gsub(";$", "", code)), env)
+
+  list(pi = env$pi, Vc = env$Vc)
+}
+
+test_responses <- function(spec) {
+  items <- names(spec@qmatrix_meta$item_names)
+  responses <- matrix(rep(0:1, each = length(items)), nrow = 2, byrow = TRUE)
+  colnames(responses) <- items
+  tibble::as_tibble(responses)
+}

@@ -1,5 +1,6 @@
 test_that("parameters match the stan code", {
   skip_if_no_dcmstan()
+  skip_on_cran()
 
   for (meas in names(measurement_models())) {
     for (strc in names(structural_models())) {
