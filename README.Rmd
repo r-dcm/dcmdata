@@ -28,6 +28,7 @@ knitr::opts_chunk$set(
 <!-- badges: end -->
 
 The goal of dcmdata is to provide easy access to data sets for use with diagnostic classification models.
+dcmdata can also generate new data sets from a model specification, for example, to use in a simulation study.
 
 
 ## Installation
@@ -65,6 +66,40 @@ For more information on each data set, see the linked reference pages.
 ### Simulated data sets
 
 * [DTMR](https://dcmdata.r-dcm.org/reference/dtmr.html): A data set based on the Diagnostic Teachers' Multiplicative Reasoning assessment, described in [Bradshaw et al. (2014)](https://doi.org/10.1111/emip.12020).
+
+## Generating data
+
+Use `generate_dcm_data()` to generate data from a model that is specified with [dcmstan](https://dcmstan.r-dcm.org).
+For each data set, parameter values are drawn from the prior distributions in the specification, and item responses are then generated from those parameters.
+
+```{r generate}
+library(dcmdata)
+library(dcmstan)
+
+model_spec <- dcm_specify(
+  dtmr_qmatrix,
+  identifier = "item",
+  measurement_model = lcdm(),
+  structural_model = unconstrained(),
+  priors = c(
+    prior(normal(-1, 0.5), type = "intercept"),
+    prior(normal(2, 0.5), type = "maineffect"),
+    prior(normal(0, 0.5), type = "interaction")
+  )
+)
+
+set.seed(1213)
+sim <- generate_dcm_data(model_spec, n_respondents = 500, n_datasets = 10)
+sim
+```
+
+Each row is a data set, and includes the item responses and the true values that were used to generate them.
+
+```{r generate-one}
+sim$data[[1]]
+
+sim$true_parameters[[1]]
+```
 
 ---
 
