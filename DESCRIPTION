@@ -29,10 +29,10 @@ Encoding: UTF-8
 Language: en-US
 LazyData: true
 Roxygen: list(markdown = TRUE, roclets = c("namespace", "rd", "roxylint::roxylint"))
-RoxygenNote: 7.3.3
 Suggests: 
     dcmstan (>= 0.1.1.9001),
     spelling,
     testthat (>= 3.0.0)
 Remotes: 
     r-dcm/dcmstan
+Config/roxygen2/version: 8.1.2
