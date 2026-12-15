@@ -25,6 +25,7 @@ reference:
 
 - title: Tools for simulating data
   contents:
+  - generate_dcm_data
   - generate_ids
   - log_odds
 
