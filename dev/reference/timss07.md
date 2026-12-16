@@ -93,24 +93,24 @@ elements. For example, `timss07_skill_qmatrix` attributes names are
 `{domain}_{topic}_{skill}`, whereas attributes in
 `timss07_topic_qmatrix` are named `{domain}_{topic}`.
 
-|                                       |                                            |                                                                                                                                                                                               |
-|---------------------------------------|--------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **Domain**                            | **Topic**                                  | **Skill**                                                                                                                                                                                     |
-| Number (`n`)                          | Whole Numbers (`wn`)                       | Representing, comparing, and ordering whole numbers as well as demonstrating knowledge of place value (`represent`)                                                                           |
-| Number (`n`)                          | Whole Numbers (`wn`)                       | Recognize multiples, computing with whole numbers using the four operations, and estimating computations (`compute`)                                                                          |
-| Number (`n`)                          | Whole Numbers (`wn`)                       | Solve problems, including those set in real life contexts (`solve`)                                                                                                                           |
-| Number (`n`)                          | Whole Numbers (`wn`)                       | Solve problems involving proportions (`proportions`)                                                                                                                                          |
-| Number (`n`)                          | Fractions and Decimals (`fd`)              | Recognize, represent, and understand fractions and decimals as parts of a whole and their equivalents (`parts`)                                                                               |
-| Number (`n`)                          | Fractions and Decimals (`fd`)              | Solve problems involving simple fractions and decimals including their addition and subtraction (`solve`)                                                                                     |
-| Number (`n`)                          | Number Sentences with Whole Numbers (`ns`) | Find the missing number or operation and model simple situations involving unknowns in number sentence or expressions (`model`)                                                               |
-| Number (`n`)                          | Patterns and Relationships (`pr`)          | Describe relationships in patterns and their extensions; generate pairs of whole numbers by a given rule and identify a rule for every relationship given pairs of whole numbers (`describe`) |
-| Geometric Shapes & Measurement (`gm`) | Lines and Angles (`la`)                    | Measure, estimate, and understand properties of lines and angles and be able to draw them (`properties`)                                                                                      |
-| Geometric Shapes & Measurement (`gm`) | Two- and Three-dimensional Shapes (`tt`)   | Classify, compare, and recognize geometric figures and shapes and their relationships and elementary properties (`figures`)                                                                   |
-| Geometric Shapes & Measurement (`gm`) | Two- and Three-dimensional Shapes (`tt`)   | Calculate and estimate perimeters, area, and volume (`calculate`)                                                                                                                             |
-| Geometric Shapes & Measurement (`gm`) | Location and Movement (`lm`)               | Locate points in an informal coordinate to recognize and draw figures and their movement (`locate`)                                                                                           |
-| Data & Display (`dd`)                 | Reading and Interpreting (`ri`)            | Read data from tables, pictographs, bar graphs, and pie charts (`read`)                                                                                                                       |
-| Data & Display (`dd`)                 | Reading and Interpreting (`ri`)            | Comparing and understanding how to use information from data (`information`)                                                                                                                  |
-| Data & Display (`dd`)                 | Organizing and Representing (`or`)         | Understanding different representations and organizing data using tables, pictographs, and bar graphs (`data`)                                                                                |
+|  |  |  |
+|----|----|----|
+| **Domain** | **Topic** | **Skill** |
+| Number (`n`) | Whole Numbers (`wn`) | Representing, comparing, and ordering whole numbers as well as demonstrating knowledge of place value (`represent`) |
+| Number (`n`) | Whole Numbers (`wn`) | Recognize multiples, computing with whole numbers using the four operations, and estimating computations (`compute`) |
+| Number (`n`) | Whole Numbers (`wn`) | Solve problems, including those set in real life contexts (`solve`) |
+| Number (`n`) | Whole Numbers (`wn`) | Solve problems involving proportions (`proportions`) |
+| Number (`n`) | Fractions and Decimals (`fd`) | Recognize, represent, and understand fractions and decimals as parts of a whole and their equivalents (`parts`) |
+| Number (`n`) | Fractions and Decimals (`fd`) | Solve problems involving simple fractions and decimals including their addition and subtraction (`solve`) |
+| Number (`n`) | Number Sentences with Whole Numbers (`ns`) | Find the missing number or operation and model simple situations involving unknowns in number sentence or expressions (`model`) |
+| Number (`n`) | Patterns and Relationships (`pr`) | Describe relationships in patterns and their extensions; generate pairs of whole numbers by a given rule and identify a rule for every relationship given pairs of whole numbers (`describe`) |
+| Geometric Shapes & Measurement (`gm`) | Lines and Angles (`la`) | Measure, estimate, and understand properties of lines and angles and be able to draw them (`properties`) |
+| Geometric Shapes & Measurement (`gm`) | Two- and Three-dimensional Shapes (`tt`) | Classify, compare, and recognize geometric figures and shapes and their relationships and elementary properties (`figures`) |
+| Geometric Shapes & Measurement (`gm`) | Two- and Three-dimensional Shapes (`tt`) | Calculate and estimate perimeters, area, and volume (`calculate`) |
+| Geometric Shapes & Measurement (`gm`) | Location and Movement (`lm`) | Locate points in an informal coordinate to recognize and draw figures and their movement (`locate`) |
+| Data & Display (`dd`) | Reading and Interpreting (`ri`) | Read data from tables, pictographs, bar graphs, and pie charts (`read`) |
+| Data & Display (`dd`) | Reading and Interpreting (`ri`) | Comparing and understanding how to use information from data (`information`) |
+| Data & Display (`dd`) | Organizing and Representing (`or`) | Understanding different representations and organizing data using tables, pictographs, and bar graphs (`data`) |
 
 For more details, see Table 2 of Lee et al. (2011).
 

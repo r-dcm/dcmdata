@@ -2,6 +2,23 @@
 
 ## dcmdata (development version)
 
+- New
+  [`generate_dcm_data()`](https://dcmdata.r-dcm.org/dev/reference/generate_dcm_data.md)
+  generates simulated data sets from a
+  [`dcmstan::dcm_specify()`](https://dcmstan.r-dcm.org/reference/dcm_specify.html)
+  model specification. Parameter values are drawn from the prior
+  distributions in the specification, and are returned with the data.
+  This function requires dcmstan 0.1.1.9001 or later.
+
+- New
+  [`generate_qmatrix()`](https://dcmdata.r-dcm.org/dev/reference/generate_qmatrix.md)
+  generates a Q-matrix with a given number of items. The number of
+  single-attribute items, the minimum number of items measuring each
+  attribute, and the number of attributes measured by each item can all
+  be controlled.
+
+- dcmdata now requires R 4.1.0 or later.
+
 ## dcmdata 0.2.0
 
 CRAN release: 2026-03-10

@@ -10,7 +10,9 @@
 <url><loc>https://dcmdata.r-dcm.org/dev/reference/dtmr.html</loc></url>
 <url><loc>https://dcmdata.r-dcm.org/dev/reference/ecpe.html</loc></url>
 <url><loc>https://dcmdata.r-dcm.org/dev/reference/fraction.html</loc></url>
+<url><loc>https://dcmdata.r-dcm.org/dev/reference/generate_dcm_data.html</loc></url>
 <url><loc>https://dcmdata.r-dcm.org/dev/reference/generate_ids.html</loc></url>
+<url><loc>https://dcmdata.r-dcm.org/dev/reference/generate_qmatrix.html</loc></url>
 <url><loc>https://dcmdata.r-dcm.org/dev/reference/index.html</loc></url>
 <url><loc>https://dcmdata.r-dcm.org/dev/reference/log_odds.html</loc></url>
 <url><loc>https://dcmdata.r-dcm.org/dev/reference/mcmi.html</loc></url>

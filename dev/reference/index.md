@@ -45,8 +45,12 @@
 
 ## Tools for simulating data
 
+- [`generate_dcm_data()`](https://dcmdata.r-dcm.org/dev/reference/generate_dcm_data.md)
+  : Generate data from a diagnostic classification model
 - [`generate_ids()`](https://dcmdata.r-dcm.org/dev/reference/generate_ids.md)
   : Generate unique identifiers
+- [`generate_qmatrix()`](https://dcmdata.r-dcm.org/dev/reference/generate_qmatrix.md)
+  : Generate a Q-matrix
 - [`logit()`](https://dcmdata.r-dcm.org/dev/reference/log_odds.md)
   [`inv_logit()`](https://dcmdata.r-dcm.org/dev/reference/log_odds.md) :
   Log-odds transformation
