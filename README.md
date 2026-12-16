@@ -92,18 +92,54 @@ linked reference pages.
 
 ## Generating data
 
-Use `generate_dcm_data()` to generate data from a model that is
+Use `generate_qmatrix()` to generate a Q-matrix that meets the needs of
+your simulation. For example, we can generate a Q-matrix where each
+attribute is measured by 2 single-attribute items, and is the target of
+3 items that have a .8 probability of measuring 2 attributes and a .2
+probability of measuring 3 attributes.
+
+``` r
+library(dcmdata)
+
+set.seed(1213)
+qmatrix <- generate_qmatrix(
+  n_items = 15,
+  n_attributes = 3,
+  n_single = 2,
+  prob_attributes = c(0, 0.8, 0.2)
+)
+qmatrix
+#> # A tibble: 15 × 4
+#>    item     att1  att2  att3
+#>    <chr>   <int> <int> <int>
+#>  1 item_1      1     0     0
+#>  2 item_2      1     0     0
+#>  3 item_3      0     1     0
+#>  4 item_4      0     1     0
+#>  5 item_5      0     0     1
+#>  6 item_6      0     0     1
+#>  7 item_7      1     0     1
+#>  8 item_8      1     1     1
+#>  9 item_9      1     0     1
+#> 10 item_10     1     1     1
+#> 11 item_11     1     1     0
+#> 12 item_12     1     1     0
+#> 13 item_13     1     0     1
+#> 14 item_14     1     0     1
+#> 15 item_15     1     1     1
+```
+
+Then, use `generate_dcm_data()` to generate data from a model that is
 specified with [dcmstan](https://dcmstan.r-dcm.org). For each data set,
 parameter values are drawn from the prior distributions in the
 specification, and item responses are then generated from those
 parameters.
 
 ``` r
-library(dcmdata)
 library(dcmstan)
 
 model_spec <- dcm_specify(
-  dtmr_qmatrix,
+  qmatrix,
   identifier = "item",
   measurement_model = lcdm(),
   structural_model = unconstrained(),
@@ -114,22 +150,21 @@ model_spec <- dcm_specify(
   )
 )
 
-set.seed(1213)
 sim <- generate_dcm_data(model_spec, n_respondents = 500, n_datasets = 10)
 sim
 #> # A tibble: 10 × 5
-#>    dataset data                true_profiles true_parameters   true_structural  
-#>      <int> <list>              <list>        <list>            <list>           
-#>  1       1 <tibble [500 × 28]> <tibble>      <tibble [86 × 5]> <tibble [16 × 5]>
-#>  2       2 <tibble [500 × 28]> <tibble>      <tibble [86 × 5]> <tibble [16 × 5]>
-#>  3       3 <tibble [500 × 28]> <tibble>      <tibble [86 × 5]> <tibble [16 × 5]>
-#>  4       4 <tibble [500 × 28]> <tibble>      <tibble [86 × 5]> <tibble [16 × 5]>
-#>  5       5 <tibble [500 × 28]> <tibble>      <tibble [86 × 5]> <tibble [16 × 5]>
-#>  6       6 <tibble [500 × 28]> <tibble>      <tibble [86 × 5]> <tibble [16 × 5]>
-#>  7       7 <tibble [500 × 28]> <tibble>      <tibble [86 × 5]> <tibble [16 × 5]>
-#>  8       8 <tibble [500 × 28]> <tibble>      <tibble [86 × 5]> <tibble [16 × 5]>
-#>  9       9 <tibble [500 × 28]> <tibble>      <tibble [86 × 5]> <tibble [16 × 5]>
-#> 10      10 <tibble [500 × 28]> <tibble>      <tibble [86 × 5]> <tibble [16 × 5]>
+#>    dataset data                true_profiles true_parameters   true_structural 
+#>      <int> <list>              <list>        <list>            <list>          
+#>  1       1 <tibble [500 × 16]> <tibble>      <tibble [68 × 5]> <tibble [8 × 4]>
+#>  2       2 <tibble [500 × 16]> <tibble>      <tibble [68 × 5]> <tibble [8 × 4]>
+#>  3       3 <tibble [500 × 16]> <tibble>      <tibble [68 × 5]> <tibble [8 × 4]>
+#>  4       4 <tibble [500 × 16]> <tibble>      <tibble [68 × 5]> <tibble [8 × 4]>
+#>  5       5 <tibble [500 × 16]> <tibble>      <tibble [68 × 5]> <tibble [8 × 4]>
+#>  6       6 <tibble [500 × 16]> <tibble>      <tibble [68 × 5]> <tibble [8 × 4]>
+#>  7       7 <tibble [500 × 16]> <tibble>      <tibble [68 × 5]> <tibble [8 × 4]>
+#>  8       8 <tibble [500 × 16]> <tibble>      <tibble [68 × 5]> <tibble [8 × 4]>
+#>  9       9 <tibble [500 × 16]> <tibble>      <tibble [68 × 5]> <tibble [8 × 4]>
+#> 10      10 <tibble [500 × 16]> <tibble>      <tibble [68 × 5]> <tibble [8 × 4]>
 ```
 
 Each row is a data set, and includes the item responses and the true
@@ -137,39 +172,38 @@ values that were used to generate them.
 
 ``` r
 sim$data[[1]]
-#> # A tibble: 500 × 28
-#>    resp_id   `1`   `2`   `3`   `4`   `5`   `6`   `7`  `8a`  `8b`  `8c`  `8d`
-#>      <int> <int> <int> <int> <int> <int> <int> <int> <int> <int> <int> <int>
-#>  1       1     1     0     1     1     1     0     1     0     0     1     0
-#>  2       2     0     1     1     0     0     1     0     1     1     1     0
-#>  3       3     1     0     1     1     0     0     1     1     1     1     0
-#>  4       4     0     0     1     0     1     1     0     0     1     1     0
-#>  5       5     0     1     1     1     1     0     0     1     1     1     1
-#>  6       6     0     1     1     0     0     0     0     0     1     1     0
-#>  7       7     1     0     0     0     1     1     0     0     0     0     0
-#>  8       8     0     1     0     1     1     0     1     1     1     1     1
-#>  9       9     1     1     0     0     0     0     1     1     0     1     1
-#> 10      10     1     0     1     0     1     0     1     0     0     1     0
+#> # A tibble: 500 × 16
+#>    resp_id item_1 item_2 item_3 item_4 item_5 item_6 item_7 item_8 item_9
+#>      <int>  <int>  <int>  <int>  <int>  <int>  <int>  <int>  <int>  <int>
+#>  1       1      1      0      1      0      0      1      0      1      1
+#>  2       2      1      0      0      1      1      0      1      1      1
+#>  3       3      1      1      1      0      0      1      1      1      0
+#>  4       4      1      0      0      1      0      0      0      1      0
+#>  5       5      1      0      0      0      1      0      1      1      1
+#>  6       6      0      1      0      0      0      0      1      1      0
+#>  7       7      1      1      0      0      1      1      0      1      1
+#>  8       8      0      0      1      1      1      1      1      1      0
+#>  9       9      1      1      1      0      0      1      1      0      1
+#> 10      10      1      0      0      1      0      1      0      0      1
 #> # ℹ 490 more rows
-#> # ℹ 16 more variables: `9` <int>, `10a` <int>, `10b` <int>, `10c` <int>,
-#> #   `11` <int>, `12` <int>, `13` <int>, `14` <int>, `15a` <int>, `15b` <int>,
-#> #   `15c` <int>, `16` <int>, `17` <int>, `18` <int>, `21` <int>, `22` <int>
+#> # ℹ 6 more variables: item_10 <int>, item_11 <int>, item_12 <int>,
+#> #   item_13 <int>, item_14 <int>, item_15 <int>
 
 sim$true_parameters[[1]]
-#> # A tibble: 86 × 5
-#>    item  type       attributes             coefficient  value
-#>    <chr> <chr>      <chr>                  <chr>        <dbl>
-#>  1 1     intercept  <NA>                   l1_0        -0.970
-#>  2 1     maineffect referent_units         l1_11        1.99 
-#>  3 2     intercept  <NA>                   l2_0        -0.583
-#>  4 2     maineffect appropriateness        l2_13        2.38 
-#>  5 3     intercept  <NA>                   l3_0        -0.445
-#>  6 3     maineffect partitioning_iterating l3_12        2.52 
-#>  7 4     intercept  <NA>                   l4_0        -0.597
-#>  8 4     maineffect referent_units         l4_11        1.97 
-#>  9 5     intercept  <NA>                   l5_0        -0.708
-#> 10 5     maineffect referent_units         l5_11        2.34 
-#> # ℹ 76 more rows
+#> # A tibble: 68 × 5
+#>    item   type       attributes coefficient  value
+#>    <chr>  <chr>      <chr>      <chr>        <dbl>
+#>  1 item_1 intercept  <NA>       l1_0        -0.208
+#>  2 item_1 maineffect att1       l1_11        1.80 
+#>  3 item_2 intercept  <NA>       l2_0        -0.903
+#>  4 item_2 maineffect att1       l2_11        1.21 
+#>  5 item_3 intercept  <NA>       l3_0        -1.59 
+#>  6 item_3 maineffect att2       l3_12        1.63 
+#>  7 item_4 intercept  <NA>       l4_0        -1.11 
+#>  8 item_4 maineffect att2       l4_12        2.14 
+#>  9 item_5 intercept  <NA>       l5_0        -1.69 
+#> 10 item_5 maineffect att3       l5_13        2.18 
+#> # ℹ 58 more rows
 ```
 
 ------------------------------------------------------------------------

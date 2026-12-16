@@ -69,15 +69,30 @@ For more information on each data set, see the linked reference pages.
 
 ## Generating data
 
-Use `generate_dcm_data()` to generate data from a model that is specified with [dcmstan](https://dcmstan.r-dcm.org).
+Use `generate_qmatrix()` to generate a Q-matrix that meets the needs of your simulation.
+For example, we can generate a Q-matrix where each attribute is measured by 2 single-attribute items, and is the target of 3 items that have a .8 probability of measuring 2 attributes and a .2 probability of measuring 3 attributes.
+
+```{r generate-qmatrix}
+library(dcmdata)
+
+set.seed(1213)
+qmatrix <- generate_qmatrix(
+  n_items = 15,
+  n_attributes = 3,
+  n_single = 2,
+  prob_attributes = c(0, 0.8, 0.2)
+)
+qmatrix
+```
+
+Then, use `generate_dcm_data()` to generate data from a model that is specified with [dcmstan](https://dcmstan.r-dcm.org).
 For each data set, parameter values are drawn from the prior distributions in the specification, and item responses are then generated from those parameters.
 
 ```{r generate}
-library(dcmdata)
 library(dcmstan)
 
 model_spec <- dcm_specify(
-  dtmr_qmatrix,
+  qmatrix,
   identifier = "item",
   measurement_model = lcdm(),
   structural_model = unconstrained(),
@@ -88,7 +103,6 @@ model_spec <- dcm_specify(
   )
 )
 
-set.seed(1213)
 sim <- generate_dcm_data(model_spec, n_respondents = 500, n_datasets = 10)
 sim
 ```

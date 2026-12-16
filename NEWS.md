@@ -5,6 +5,11 @@
   the prior distributions in the specification, and are returned with the data.
   This function requires dcmstan 0.1.1.9001 or later.
 
+* New `generate_qmatrix()` generates a Q-matrix with a given number of items. The
+  number of single-attribute items, the minimum number of items measuring each
+  attribute, and the number of attributes measured by each item can all be
+  controlled.
+
 * dcmdata now requires R 4.1.0 or later.
 
 # dcmdata 0.2.0
