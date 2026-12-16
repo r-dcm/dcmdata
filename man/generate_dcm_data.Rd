@@ -101,3 +101,6 @@ sim$data[[1]]
 sim$true_parameters[[1]]
 \dontshow{\}) # examplesIf}
 }
+\seealso{
+\code{\link[=generate_qmatrix]{generate_qmatrix()}} to generate a Q-matrix for the specification.
+}

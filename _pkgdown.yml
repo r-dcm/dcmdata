@@ -27,6 +27,7 @@ reference:
   contents:
   - generate_dcm_data
   - generate_ids
+  - generate_qmatrix
   - log_odds
 
 news:

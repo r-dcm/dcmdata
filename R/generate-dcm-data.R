@@ -62,6 +62,7 @@
 #'   * `true_structural`: A tibble with the proportion of respondents expected
 #'     in each class. There is one row per class, with one column for each
 #'     attribute and the proportion in `class_probability`.
+#' @seealso [generate_qmatrix()] to generate a Q-matrix for the specification.
 #' @export
 #'
 #' @examplesIf rlang::is_installed("dcmstan", version = "0.1.1.9001")
