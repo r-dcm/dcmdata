@@ -37,25 +37,25 @@
 #'
 #' If an attribute is measured by fewer than `min_items` items, the remaining
 #' items are randomly redrawn until the minimum is met. When `min_items` is
-#' high, this means that items may measure more attributes than would be expected
-#' from `prob_attributes`.
+#' high, this means that items may measure more attributes than would be
+#' expected from `prob_attributes`.
 #'
 #' Results can be reproduced by calling [set.seed()] before generating a
 #' Q-matrix.
 #'
 #' @returns A [tibble][tibble::tibble-package] with one row per item. The item
-#'   identifier is in `item`, and there is one column for each attribute (`att1`,
-#'   `att2`, etc.). Values are 1 if the item measures the attribute and 0
-#'   otherwise. The single-attribute items from `n_single` are first, followed by
-#'   the remaining items in order of their target attribute.
+#'   identifier is in `item`, and there is one column for each attribute
+#'   (`att1`, `att2`, etc.). Values are 1 if the item measures the attribute and
+#'   0 otherwise. The single-attribute items from `n_single` are first, followed
+#'   by the remaining items in order of their target attribute.
 #' @seealso [generate_dcm_data()] to generate item responses.
 #' @export
 #'
 #' @examples
 #' generate_qmatrix(n_items = 10, n_attributes = 3)
 #'
-#' # Each attribute is measured by 2 single-attribute items, and is the target of
-#' # 3 items that have a .8 probability of measuring 2 attributes and a .2
+#' # Each attribute is measured by 2 single-attribute items, and is the target
+#' # of 3 items that have a .8 probability of measuring 2 attributes and a .2
 #' # probability of measuring 3 attributes
 #' generate_qmatrix(
 #'   n_items = 15,
@@ -117,8 +117,8 @@ check_prob_attributes <- function(prob_attributes, n_attributes, max_attributes,
     )
   }
 
-  if (anyNA(prob_attributes) || any(prob_attributes < 0) ||
-        !isTRUE(all.equal(sum(prob_attributes), 1))) {
+  is_prob <- !anyNA(prob_attributes) && all(prob_attributes >= 0)
+  if (!is_prob || !isTRUE(all.equal(sum(prob_attributes), 1))) {
     cli::cli_abort(
       "{.arg prob_attributes} must be probabilities that sum to 1.",
       call = call
@@ -190,9 +190,10 @@ assign_targets <- function(n, n_attributes) {
 
 #' Draw the attributes measured by each item
 #'
-#' If the minimum is not met, items are redrawn one at a time. A new item is kept
-#' unless it moves the Q-matrix further from the minimum. Generating an entirely
-#' new Q-matrix each time would rarely succeed when the minimum is high.
+#' If the minimum is not met, items are redrawn one at a time. A new item is
+#' kept unless it moves the Q-matrix further from the minimum. Generating an
+#' entirely new Q-matrix each time would rarely succeed when the minimum is
+#' high.
 #'
 #' @param target The target attribute for each item.
 #' @param n_attributes The number of attributes.
@@ -200,7 +201,8 @@ assign_targets <- function(n, n_attributes) {
 #' @param min_items The minimum number of these items measuring each attribute.
 #' @param max_redraws The number of items that can be redrawn.
 #'
-#' @returns An integer matrix with one row per item and one column per attribute.
+#' @returns An integer matrix with a row for each item and a column for each
+#'   attribute.
 #' @noRd
 draw_items <- function(target, n_attributes, prob, min_items,
                        max_redraws = 1e5, call = caller_env()) {

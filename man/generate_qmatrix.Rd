@@ -39,10 +39,10 @@ probability for 1 to \code{max_attributes} attributes.}
 }
 \value{
 A \link[tibble:tibble-package]{tibble} with one row per item. The item
-identifier is in \code{item}, and there is one column for each attribute (\code{att1},
-\code{att2}, etc.). Values are 1 if the item measures the attribute and 0
-otherwise. The single-attribute items from \code{n_single} are first, followed by
-the remaining items in order of their target attribute.
+identifier is in \code{item}, and there is one column for each attribute
+(\code{att1}, \code{att2}, etc.). Values are 1 if the item measures the attribute and
+0 otherwise. The single-attribute items from \code{n_single} are first, followed
+by the remaining items in order of their target attribute.
 }
 \description{
 Generate a Q-matrix that defines which attributes are measured by each item.
@@ -64,8 +64,8 @@ for the first value of \code{prob_attributes}.
 
 If an attribute is measured by fewer than \code{min_items} items, the remaining
 items are randomly redrawn until the minimum is met. When \code{min_items} is
-high, this means that items may measure more attributes than would be expected
-from \code{prob_attributes}.
+high, this means that items may measure more attributes than would be
+expected from \code{prob_attributes}.
 
 Results can be reproduced by calling \code{\link[=set.seed]{set.seed()}} before generating a
 Q-matrix.
@@ -73,8 +73,8 @@ Q-matrix.
 \examples{
 generate_qmatrix(n_items = 10, n_attributes = 3)
 
-# Each attribute is measured by 2 single-attribute items, and is the target of
-# 3 items that have a .8 probability of measuring 2 attributes and a .2
+# Each attribute is measured by 2 single-attribute items, and is the target
+# of 3 items that have a .8 probability of measuring 2 attributes and a .2
 # probability of measuring 3 attributes
 generate_qmatrix(
   n_items = 15,
