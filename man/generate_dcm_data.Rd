@@ -78,7 +78,7 @@ priors or limiting the interactions (e.g., \code{lcdm(max_interaction = 2)}).
 }
 }
 \examples{
-\dontshow{if (rlang::is_installed("dcmstan", version = "0.1.1.9001")) withAutoprint(\{ # examplesIf}
+\dontshow{if (rlang::is_installed("dcmstan", version = "0.1.2")) withAutoprint(\{ # examplesIf}
 qmatrix <- data.frame(
   item = paste0("item_", 1:6),
   addition = c(1, 1, 0, 0, 1, 1),
