@@ -1,5 +1,5 @@
 skip_if_no_dcmstan <- function() {
-  testthat::skip_if_not_installed("dcmstan", "0.1.1.9001")
+  testthat::skip_if_not_installed("dcmstan", "0.1.2")
 }
 
 # one item for each attribute, and then items that measure multiple attributes

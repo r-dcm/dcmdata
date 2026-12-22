@@ -65,7 +65,7 @@
 #' @seealso [generate_qmatrix()] to generate a Q-matrix for the specification.
 #' @export
 #'
-#' @examplesIf rlang::is_installed("dcmstan", version = "0.1.1.9001")
+#' @examplesIf rlang::is_installed("dcmstan", version = "0.1.2")
 #' qmatrix <- data.frame(
 #'   item = paste0("item_", 1:6),
 #'   addition = c(1, 1, 0, 0, 1, 1),
@@ -87,7 +87,7 @@
 #' sim$data[[1]]
 #' sim$true_parameters[[1]]
 generate_dcm_data <- function(dcm_spec, n_respondents, n_datasets = 1) {
-  check_installed("dcmstan", version = "0.1.1.9001")
+  check_installed("dcmstan", version = "0.1.2")
   check_dcm_spec(dcm_spec)
   check_number_whole(n_respondents, min = 1)
   check_number_whole(n_datasets, min = 1)

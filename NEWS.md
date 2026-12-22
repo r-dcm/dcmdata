@@ -3,7 +3,7 @@
 * New `generate_dcm_data()` generates simulated data sets from a
   `dcmstan::dcm_specify()` model specification. Parameter values are drawn from
   the prior distributions in the specification, and are returned with the data.
-  This function requires dcmstan 0.1.1.9001 or later.
+  This function requires dcmstan 0.1.2 or later.
 
 * New `generate_qmatrix()` generates a Q-matrix with a given number of items. The
   number of single-attribute items, the minimum number of items measuring each

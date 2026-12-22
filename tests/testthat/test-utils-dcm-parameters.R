@@ -65,10 +65,10 @@ test_that("parameters are linked to items and attributes", {
     test_spec(dcmstan::ncrum(), qmatrix = test_qmatrix()[, -1],
               identifier = NULL)
   )
-  expect_equal(nrow(row("rstar_52")), 0)
-  expect_equal(row("rstar_53")$item, "5")
-  expect_equal(row("rstar_53")$item_id, 5)
-  expect_equal(row("rstar_53")$att_id, list(3L))
+  expect_equal(nrow(row("rstar_5_2")), 0)
+  expect_equal(row("rstar_5_3")$item, "5")
+  expect_equal(row("rstar_5_3")$item_id, 5)
+  expect_equal(row("rstar_5_3")$att_id, list(3L))
 })
 
 test_that("attribute labels are matched", {
