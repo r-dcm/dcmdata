@@ -8,7 +8,7 @@
   [`dcmstan::dcm_specify()`](https://dcmstan.r-dcm.org/reference/dcm_specify.html)
   model specification. Parameter values are drawn from the prior
   distributions in the specification, and are returned with the data.
-  This function requires dcmstan 0.1.1.9001 or later.
+  This function requires dcmstan 0.1.2 or later.
 
 - New
   [`generate_qmatrix()`](https://dcmdata.r-dcm.org/dev/reference/generate_qmatrix.md)
