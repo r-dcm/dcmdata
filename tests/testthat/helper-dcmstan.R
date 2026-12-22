@@ -3,8 +3,11 @@ skip_if_no_dcmstan <- function() {
 }
 
 # one item for each attribute, and then items that measure multiple attributes
-test_qmatrix <- function(n_att = 3, att_names = paste0("skill", seq_len(n_att)),
-                         max_att = n_att) {
+test_qmatrix <- function(
+  n_att = 3,
+  att_names = paste0("skill", seq_len(n_att)),
+  max_att = n_att
+) {
   combos <- lapply(
     seq_len(max_att),
     \(x) utils::combn(n_att, x, simplify = FALSE)
@@ -23,10 +26,13 @@ test_qmatrix <- function(n_att = 3, att_names = paste0("skill", seq_len(n_att)),
     )
 }
 
-test_spec <- function(measurement = dcmstan::lcdm(),
-                      structural = dcmstan::unconstrained(),
-                      qmatrix = test_qmatrix(), identifier = "question",
-                      priors = NULL) {
+test_spec <- function(
+  measurement = dcmstan::lcdm(),
+  structural = dcmstan::unconstrained(),
+  qmatrix = test_qmatrix(),
+  identifier = "question",
+  priors = NULL
+) {
   dcmstan::dcm_specify(
     qmatrix,
     identifier = identifier,

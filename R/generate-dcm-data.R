@@ -116,8 +116,11 @@ generate_dcm_data <- function(dcm_spec, n_respondents, n_datasets = 1) {
   )
 }
 
-check_dcm_spec <- function(dcm_spec, arg = caller_arg(dcm_spec),
-                           call = caller_env()) {
+check_dcm_spec <- function(
+  dcm_spec,
+  arg = caller_arg(dcm_spec),
+  call = caller_env()
+) {
   if (!inherits(dcm_spec, "dcmstan::dcm_specification")) {
     cli::cli_abort(
       "{.arg {arg}} must be a model specification created with
@@ -127,22 +130,34 @@ check_dcm_spec <- function(dcm_spec, arg = caller_arg(dcm_spec),
   }
 
   # names that are used for other columns in the output
-  check_reserved_names(names(dcm_spec@qmatrix_meta$item_names), "resp_id",
-                       what = "an item", call = call)
-  check_reserved_names(names(dcm_spec@qmatrix_meta$attribute_names),
-                       c("resp_id", "class_probability"),
-                       what = "an attribute", call = call)
-  check_reserved_names(dcm_spec@qmatrix_meta$item_identifier,
-                       c("type", "attributes", "coefficient", "value"),
-                       what = "the item identifier column", call = call)
+  check_reserved_names(
+    names(dcm_spec@qmatrix_meta$item_names),
+    "resp_id",
+    what = "an item",
+    call = call
+  )
+  check_reserved_names(
+    names(dcm_spec@qmatrix_meta$attribute_names),
+    c("resp_id", "class_probability"),
+    what = "an attribute",
+    call = call
+  )
+  check_reserved_names(
+    dcm_spec@qmatrix_meta$item_identifier,
+    c("type", "attributes", "coefficient", "value"),
+    what = "the item identifier column",
+    call = call
+  )
 }
 
 check_reserved_names <- function(x, reserved, what, call = caller_env()) {
   bad_name <- intersect(x, reserved)
   if (length(bad_name) > 0) {
     cli::cli_abort(
-      c("The Q-matrix can't use {.val {bad_name}} as the name of {what}.",
-        i = "This name is used for a different column in the generated data."),
+      c(
+        "The Q-matrix can't use {.val {bad_name}} as the name of {what}.",
+        i = "This name is used for a different column in the generated data."
+      ),
       call = call
     )
   }
@@ -160,8 +175,14 @@ check_reserved_names <- function(x, reserved, what, call = caller_env()) {
 #'
 #' @returns A list with the data and true values.
 #' @noRd
-generate_one_dataset <- function(dcm_spec, params, values, class_prob,
-                                 profiles, n_respondents) {
+generate_one_dataset <- function(
+  dcm_spec,
+  params,
+  values,
+  class_prob,
+  profiles,
+  n_respondents
+) {
   profile_matrix <- as.matrix(profiles)
   item_prob <- item_probabilities(
     params,

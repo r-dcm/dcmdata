@@ -5,8 +5,10 @@ test_that("generated data has the expected structure", {
   spec <- test_spec()
   sim <- generate_dcm_data(spec, n_respondents = 50, n_datasets = 3)
   expect_s3_class(sim, "tbl_df")
-  expect_named(sim, c("dataset", "data", "true_profiles", "true_parameters",
-                      "true_structural"))
+  expect_named(
+    sim,
+    c("dataset", "data", "true_profiles", "true_parameters", "true_structural")
+  )
   expect_identical(sim$dataset, 1:3)
 
   for (i in 1:3) {
@@ -25,8 +27,10 @@ test_that("generated data has the expected structure", {
 
     params <- sim$true_parameters[[i]]
     expect_s3_class(params, "tbl_df")
-    expect_named(params, c("question", "type", "attributes", "coefficient",
-                           "value"))
+    expect_named(
+      params,
+      c("question", "type", "attributes", "coefficient", "value")
+    )
     model_params <- dcmstan::get_parameters(spec)$coefficient
     expect_setequal(
       params$coefficient,
@@ -61,9 +65,11 @@ test_that("all models can be used to generate data", {
     spec <- test_spec(measurement_models()[[meas]], dcmstan::independent())
     sim <- generate_dcm_data(spec, n_respondents = 5)
     expect_equal(dim(sim$data[[1]]), c(5, 8), info = meas)
-    expect_named(sim$true_parameters[[1]],
-                 c("question", "type", "attributes", "coefficient", "value"),
-                 info = meas)
+    expect_named(
+      sim$true_parameters[[1]],
+      c("question", "type", "attributes", "coefficient", "value"),
+      info = meas
+    )
   }
   for (strc in names(structural_models())) {
     spec <- test_spec(dcmstan::dina(), structural_models()[[strc]])
@@ -103,8 +109,7 @@ test_that("responses are generated from the true parameters", {
   spec <- test_spec(
     dcmstan::dina(),
     dcmstan::hdcm("skill1 -> skill2 -> skill3"),
-    priors = dcmstan::prior("dirichlet(rep_vector(10, C))",
-                            type = "structural")
+    priors = dcmstan::prior("dirichlet(rep_vector(10, C))", type = "structural")
   )
   sim <- generate_dcm_data(spec, n_respondents = 50000)
   data <- sim$data[[1]]
@@ -117,8 +122,11 @@ test_that("responses are generated from the true parameters", {
   label <- \(x) paste0(x$skill1, x$skill2, x$skill3)
   observed <- prop.table(table(label(profiles)))
   expect_setequal(names(observed), c("000", "100", "110", "111"))
-  expect_equal(as.vector(observed[label(strc)]), strc$class_probability,
-               tolerance = 0.03)
+  expect_equal(
+    as.vector(observed[label(strc)]),
+    strc$class_probability,
+    tolerance = 0.03
+  )
 
   # q_5 measures skill1 and skill3
   mastery <- profiles$skill1 == 1 & profiles$skill3 == 1
@@ -163,20 +171,23 @@ test_that("attribute names are preserved", {
   sim <- generate_dcm_data(spec, n_respondents = 5)
   expect_named(sim$true_profiles[[1]], c("resp_id", "skill__a", "skill__b"))
   params <- sim$true_parameters[[1]]
-  expect_equal(params$attributes[params$coefficient == "l3_212"],
-               "skill__a__skill__b")
+  expect_equal(
+    params$attributes[params$coefficient == "l3_212"],
+    "skill__a__skill__b"
+  )
 })
 
 test_that("invalid inputs give an error", {
   skip_if_no_dcmstan()
 
   expect_error(generate_dcm_data("lcdm", 10), "must be a model specification")
-  expect_error(generate_dcm_data(dcmstan::lcdm(), 10),
-               "must be a model specification")
+  expect_error(
+    generate_dcm_data(dcmstan::lcdm(), 10),
+    "must be a model specification"
+  )
   expect_error(generate_dcm_data(test_spec(), 0), "n_respondents")
   expect_error(generate_dcm_data(test_spec(), 10.5), "n_respondents")
-  expect_error(generate_dcm_data(test_spec(), 10, n_datasets = 0),
-               "n_datasets")
+  expect_error(generate_dcm_data(test_spec(), 10, n_datasets = 0), "n_datasets")
 
   spec <- test_spec(
     priors = dcmstan::prior("skew_normal(0, 1, 2)", type = "intercept")
@@ -185,8 +196,10 @@ test_that("invalid inputs give an error", {
 
   qmatrix <- test_qmatrix()
   qmatrix$question[2] <- "resp_id"
-  expect_error(generate_dcm_data(test_spec(qmatrix = qmatrix), 10),
-               "name of an item")
+  expect_error(
+    generate_dcm_data(test_spec(qmatrix = qmatrix), 10),
+    "name of an item"
+  )
   spec <- test_spec(
     qmatrix = test_qmatrix(2, att_names = c("a", "class_probability"))
   )

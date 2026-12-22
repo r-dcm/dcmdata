@@ -53,17 +53,27 @@ test_that("number of attributes follows the probabilities", {
   expect_equal(n_measured(), c(0.5, 0.5, 0, 0), tolerance = 0.03)
   expect_equal(n_measured(max_attributes = 1), c(1, 0, 0, 0))
   expect_equal(n_measured(max_attributes = 4), rep(0.25, 4), tolerance = 0.05)
-  expect_equal(n_measured(prob_attributes = c(0, 0.8, 0.2)), c(0, 0.8, 0.2, 0),
-               tolerance = 0.03)
-  expect_equal(n_measured(prob_attributes = c(0.1, 0.2, 0.3, 0.4)),
-               c(0.1, 0.2, 0.3, 0.4), tolerance = 0.05)
+  expect_equal(
+    n_measured(prob_attributes = c(0, 0.8, 0.2)),
+    c(0, 0.8, 0.2, 0),
+    tolerance = 0.03
+  )
+  expect_equal(
+    n_measured(prob_attributes = c(0.1, 0.2, 0.3, 0.4)),
+    c(0.1, 0.2, 0.3, 0.4),
+    tolerance = 0.05
+  )
 })
 
 test_that("additional attributes are equally likely", {
   set.seed(1213)
 
-  items <- draw_items(rep(2, 10000), n_attributes = 4, prob = c(0, 1),
-                      min_items = 0)
+  items <- draw_items(
+    rep(2, 10000),
+    n_attributes = 4,
+    prob = c(0, 1),
+    min_items = 0
+  )
   expect_equal(colMeans(items), c(1 / 3, 1, 1 / 3, 1 / 3), tolerance = 0.05)
 })
 
@@ -89,7 +99,8 @@ test_that("minimum number of items is met up to the limit", {
     max_attributes = 1:3
   )
   designs <- designs[designs$max_attributes <= designs$n_attributes, ]
-  designs$n_items <- designs$n_attributes * designs$n_single +
+  designs$n_items <- designs$n_attributes *
+    designs$n_single +
     designs$n_remaining
   designs$limit <- designs$n_single +
     (designs$n_remaining * designs$max_attributes) %/% designs$n_attributes
@@ -108,7 +119,9 @@ test_that("minimum number of items is met up to the limit", {
     }
 
     expect_error(generate(design$limit + 1), "enough items")
-    if (design$limit == 0) next
+    if (design$limit == 0) {
+      next
+    }
 
     qmatrix <- attribute_matrix(generate(design$limit))
     expect_equal(dim(qmatrix), c(design$n_items, design$n_attributes))
@@ -122,8 +135,13 @@ test_that("minimum can be met for large Q-matrices", {
   set.seed(1213)
 
   qmatrix <- attribute_matrix(
-    generate_qmatrix(50, 10, n_single = 2, min_items = 9,
-                     prob_attributes = c(0, 0.8, 0.2))
+    generate_qmatrix(
+      50,
+      10,
+      n_single = 2,
+      min_items = 9,
+      prob_attributes = c(0, 0.8, 0.2)
+    )
   )
   expect_gte(min(colSums(qmatrix)), 9)
   expect_equal(sum(rowSums(qmatrix) == 1), 20)
@@ -132,8 +150,10 @@ test_that("minimum can be met for large Q-matrices", {
 
 test_that("Q-matrix can have one attribute or only single-attribute items", {
   expect_identical(attribute_matrix(generate_qmatrix(4, 1)), matrix(1L, 4, 1))
-  expect_identical(attribute_matrix(generate_qmatrix(6, 3, n_single = 2)),
-                   diag(1L, 3)[rep(1:3, each = 2), ])
+  expect_identical(
+    attribute_matrix(generate_qmatrix(6, 3, n_single = 2)),
+    diag(1L, 3)[rep(1:3, each = 2), ]
+  )
 })
 
 test_that("Q-matrices are reproducible", {
@@ -168,8 +188,13 @@ test_that("invalid arguments error", {
 
 test_that("redraws are limited", {
   expect_error(
-    draw_items(rep(1:2, each = 5), n_attributes = 2, prob = c(1 - 1e-9, 1e-9),
-               min_items = 10, max_redraws = 10),
+    draw_items(
+      rep(1:2, each = 5),
+      n_attributes = 2,
+      prob = c(1 - 1e-9, 1e-9),
+      min_items = 10,
+      max_redraws = 10
+    ),
     "Could not generate"
   )
 })

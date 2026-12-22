@@ -107,8 +107,10 @@ match_attributes <- function(label, att_names) {
 
   match <- find_next(label, after = 0)
   if (is.null(match)) {
-    cli::cli_abort("Can't find the attributes {.val {label}}.",
-                   .internal = TRUE)
+    cli::cli_abort(
+      "Can't find the attributes {.val {label}}.",
+      .internal = TRUE
+    )
   }
   match
 }
@@ -167,9 +169,11 @@ add_priors <- function(params, dcm_spec, call = caller_env()) {
 
 abort_wrong_prior <- function(prior, coefficient, call = caller_env()) {
   cli::cli_abort(
-    c("The prior {.val {prior}} can't be used for {.val {coefficient}}.",
+    c(
+      "The prior {.val {prior}} can't be used for {.val {coefficient}}.",
       i = "A {.val dirichlet} prior is required for {.val Vc}, and can't be
-           used for other parameters."),
+           used for other parameters."
+    ),
     call = call
   )
 }
@@ -284,8 +288,11 @@ draw_parameters <- function(params, n, call = caller_env()) {
 #' @noRd
 draw_joint <- function(params, n, min_rate = 1e-6, call = caller_env()) {
   values <- matrix(NA_real_, nrow = n, ncol = nrow(params))
-  constraints <- lapply(seq_len(nrow(params)), joint_constraints,
-                        params = params)
+  constraints <- lapply(
+    seq_len(nrow(params)),
+    joint_constraints,
+    params = params
+  )
   draw_order <- order(lengths(params$att_id))
 
   n_good <- 0
@@ -318,12 +325,14 @@ draw_joint <- function(params, n, min_rate = 1e-6, call = caller_env()) {
     too_rare <- n_attempt >= 1 / min_rate && n_good / n_attempt < min_rate
     if (n_good < n && too_rare) {
       cli::cli_abort(
-        c("Can't generate parameters that meet the constraints of the model.",
+        c(
+          "Can't generate parameters that meet the constraints of the model.",
           x = "The priors for {.val {params$coefficient}} rarely result in
                values where mastering more attributes doesn't decrease the
                log-odds.",
           i = "Try using priors with larger main effects or smaller negative
-               interactions, or limiting the level of interactions."),
+               interactions, or limiting the level of interactions."
+        ),
         call = call
       )
     }

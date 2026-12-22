@@ -18,8 +18,10 @@ item_probabilities <- function(params, values, profiles, qmatrix, model) {
     nida = prob_nida(params, values, profiles, qmatrix),
     nido = prob_nido(params, values, profiles, qmatrix),
     ncrum = prob_ncrum(params, values, profiles, qmatrix),
-    cli::cli_abort("Can't generate data for a {.val {model}} measurement
-                    model.")
+    cli::cli_abort(
+      "Can't generate data for a {.val {model}} measurement
+                    model."
+    )
   )
 }
 
@@ -85,8 +87,10 @@ class_probabilities <- function(params, values, class_prob, profiles, model) {
     independent = prob_independent(params, values, profiles),
     loglinear = prob_loglinear(params, values, profiles),
     bayesnet = prob_bayesnet(params, values, profiles),
-    cli::cli_abort("Can't generate data for a {.val {model}} structural
-                    model.")
+    cli::cli_abort(
+      "Can't generate data for a {.val {model}} structural
+                    model."
+    )
   )
 }
 

@@ -23,8 +23,11 @@ test_that("probabilities match the stan code with one attribute", {
   for (meas in names(measurement_models())) {
     for (strc in c("unconstrained", "independent", "loglinear", "bayesnet")) {
       expect_matches_stan(
-        test_spec(measurement_models()[[meas]], structural_models()[[strc]],
-                  qmatrix = qmatrix),
+        test_spec(
+          measurement_models()[[meas]],
+          structural_models()[[strc]],
+          qmatrix = qmatrix
+        ),
         info = paste(meas, strc)
       )
     }
@@ -44,18 +47,24 @@ test_that("probabilities match the stan code with 10 attributes", {
 
     expect_matches_stan(
       test_spec(dcmstan::lcdm(), dcmstan::hdcm(chain), qmatrix = qmatrix),
-      info = "lcdm, hdcm", n = 1
+      info = "lcdm, hdcm",
+      n = 1
     )
     expect_matches_stan(
       test_spec(dcmstan::ncrum(), dcmstan::bayesnet(chain), qmatrix = qmatrix),
-      info = "ncrum, bayesnet", n = 1
+      info = "ncrum, bayesnet",
+      n = 1
     )
   }
 })
 
 test_that("unknown models give an error", {
-  expect_error(item_probabilities(NULL, NULL, NULL, NULL, model = "new"),
-               "Can't generate data")
-  expect_error(class_probabilities(NULL, NULL, NULL, NULL, model = "new"),
-               "Can't generate data")
+  expect_error(
+    item_probabilities(NULL, NULL, NULL, NULL, model = "new"),
+    "Can't generate data"
+  )
+  expect_error(
+    class_probabilities(NULL, NULL, NULL, NULL, model = "new"),
+    "Can't generate data"
+  )
 })

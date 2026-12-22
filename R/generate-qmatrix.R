@@ -71,15 +71,24 @@
 #'   min_items = 8,
 #'   max_attributes = 3
 #' )
-generate_qmatrix <- function(n_items, n_attributes, n_single = 1,
-                             min_items = 1, max_attributes = NULL,
-                             prob_attributes = NULL) {
+generate_qmatrix <- function(
+  n_items,
+  n_attributes,
+  n_single = 1,
+  min_items = 1,
+  max_attributes = NULL,
+  prob_attributes = NULL
+) {
   check_number_whole(n_items, min = 1)
   check_number_whole(n_attributes, min = 1)
   check_number_whole(n_single, min = 0)
   check_number_whole(min_items, min = 1)
-  check_number_whole(max_attributes, min = 1, max = as.numeric(n_attributes),
-                     allow_null = TRUE)
+  check_number_whole(
+    max_attributes,
+    min = 1,
+    max = as.numeric(n_attributes),
+    allow_null = TRUE
+  )
   check_prob_attributes(prob_attributes, n_attributes, max_attributes)
 
   if (is.null(prob_attributes)) {
@@ -105,9 +114,15 @@ generate_qmatrix <- function(n_items, n_attributes, n_single = 1,
   )
 }
 
-check_prob_attributes <- function(prob_attributes, n_attributes, max_attributes,
-                                  call = caller_env()) {
-  if (is.null(prob_attributes)) return(invisible(NULL))
+check_prob_attributes <- function(
+  prob_attributes,
+  n_attributes,
+  max_attributes,
+  call = caller_env()
+) {
+  if (is.null(prob_attributes)) {
+    return(invisible(NULL))
+  }
 
   if (!is.numeric(prob_attributes) || length(prob_attributes) == 0) {
     cli::cli_abort(
@@ -128,20 +143,24 @@ check_prob_attributes <- function(prob_attributes, n_attributes, max_attributes,
   n_prob <- length(prob_attributes)
   if (!is.null(max_attributes) && n_prob != max_attributes) {
     cli::cli_abort(
-      c("{.arg prob_attributes} must have one value for each number of
+      c(
+        "{.arg prob_attributes} must have one value for each number of
          attributes, from 1 to {.arg max_attributes}.",
         x = "{.arg prob_attributes} has {n_prob} value{?s}, but
-             {.arg max_attributes} is {max_attributes}."),
+             {.arg max_attributes} is {max_attributes}."
+      ),
       call = call
     )
   }
 
   if (n_prob > n_attributes) {
     cli::cli_abort(
-      c("{.arg prob_attributes} can't have more values than the number of
+      c(
+        "{.arg prob_attributes} can't have more values than the number of
          attributes.",
         x = "{.arg prob_attributes} has {n_prob} values, but
-             {.arg n_attributes} is {n_attributes}."),
+             {.arg n_attributes} is {n_attributes}."
+      ),
       call = call
     )
   }
@@ -151,14 +170,22 @@ check_prob_attributes <- function(prob_attributes, n_attributes, max_attributes,
 
 #' Check that a Q-matrix can meet the requested numbers of items
 #' @noRd
-check_item_counts <- function(n_items, n_attributes, n_single, min_items,
-                              prob_attributes, call = caller_env()) {
+check_item_counts <- function(
+  n_items,
+  n_attributes,
+  n_single,
+  min_items,
+  prob_attributes,
+  call = caller_env()
+) {
   total_single <- n_single * n_attributes
   if (n_items < total_single) {
     cli::cli_abort(
-      c("{.arg n_items} must be at least {total_single} to have {n_single}
+      c(
+        "{.arg n_items} must be at least {total_single} to have {n_single}
          single-attribute item{?s} per attribute, not {n_items}.",
-        i = "Increase {.arg n_items} or decrease {.arg n_single}."),
+        i = "Increase {.arg n_items} or decrease {.arg n_single}."
+      ),
       call = call
     )
   }
@@ -169,11 +196,13 @@ check_item_counts <- function(n_items, n_attributes, n_single, min_items,
   limit <- n_single + most_measured %/% n_attributes
   if (min_items > limit) {
     cli::cli_abort(
-      c("There aren't enough items for each attribute to be measured by
+      c(
+        "There aren't enough items for each attribute to be measured by
          {min_items} item{?s}.",
         x = "The largest possible value of {.arg min_items} is {limit}.",
         i = "Increase {.arg n_items}, or allow items to measure more attributes
-             with {.arg max_attributes} or {.arg prob_attributes}."),
+             with {.arg max_attributes} or {.arg prob_attributes}."
+      ),
       call = call
     )
   }
@@ -204,8 +233,14 @@ assign_targets <- function(n, n_attributes) {
 #' @returns An integer matrix with a row for each item and a column for each
 #'   attribute.
 #' @noRd
-draw_items <- function(target, n_attributes, prob, min_items,
-                       max_redraws = 1e5, call = caller_env()) {
+draw_items <- function(
+  target,
+  n_attributes,
+  prob,
+  min_items,
+  max_redraws = 1e5,
+  call = caller_env()
+) {
   items <- matrix(0L, nrow = length(target), ncol = n_attributes)
   for (i in seq_along(target)) {
     items[i, ] <- draw_item(target[i], n_attributes, prob)
@@ -217,10 +252,12 @@ draw_items <- function(target, n_attributes, prob, min_items,
   while (shortfall(n_measured) > 0) {
     if (n_redraw >= max_redraws) {
       cli::cli_abort(
-        c("Could not generate a Q-matrix where every attribute is measured by
+        c(
+          "Could not generate a Q-matrix where every attribute is measured by
            {.arg min_items} items.",
           i = "Decrease {.arg min_items}, or increase the probability of
-               measuring more attributes in {.arg prob_attributes}."),
+               measuring more attributes in {.arg prob_attributes}."
+        ),
         call = call
       )
     }

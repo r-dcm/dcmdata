@@ -139,16 +139,20 @@ stan_distributions <- function() {
 parse_stan_prior <- function(x, n_class, call = caller_env()) {
   expr <- tryCatch(str2lang(stan_to_r(x)), error = \(e) NULL)
   if (!is_call(expr) || !is.symbol(expr[[1]])) {
-    cli::cli_abort("Can't parse the prior distribution {.val {x}}.",
-                   call = call)
+    cli::cli_abort(
+      "Can't parse the prior distribution {.val {x}}.",
+      call = call
+    )
   }
 
   name <- as.character(expr[[1]])
   supported <- c(names(stan_distributions()), "dirichlet")
   if (!name %in% supported) {
     cli::cli_abort(
-      c("Can't generate parameters from the prior {.val {x}}.",
-        i = "Supported distributions are {.or {.val {supported}}}."),
+      c(
+        "Can't generate parameters from the prior {.val {x}}.",
+        i = "Supported distributions are {.or {.val {supported}}}."
+      ),
       call = call
     )
   }
@@ -157,10 +161,12 @@ parse_stan_prior <- function(x, n_class, call = caller_env()) {
     value <- eval_stan_arg(arg, n_class = n_class)
     if (is.null(value)) {
       cli::cli_abort(
-        c("Can't evaluate the arguments of the prior {.val {x}}.",
+        c(
+          "Can't evaluate the arguments of the prior {.val {x}}.",
           i = "Arguments can include numbers, arithmetic, vectors, and
                {.code C} (the number of classes).",
-          x = "Problematic argument: {.code {deparse_stan(arg)}}."),
+          x = "Problematic argument: {.code {deparse_stan(arg)}}."
+        ),
         call = call
       )
     }
@@ -258,13 +264,17 @@ rep_stan <- function(x, times) {
 
 check_stan_args <- function(name, args, text, n_class, call = caller_env()) {
   if (name == "dirichlet") {
-    good <- length(args) == 1 && length(args[[1]]) == n_class &&
-      all(is.finite(args[[1]])) && all(args[[1]] > 0)
+    good <- length(args) == 1 &&
+      length(args[[1]]) == n_class &&
+      all(is.finite(args[[1]])) &&
+      all(args[[1]] > 0)
     if (!good) {
       cli::cli_abort(
-        c("The prior {.val {text}} is not valid.",
+        c(
+          "The prior {.val {text}} is not valid.",
           i = "{.val dirichlet} must have one positive value for each of the
-               {n_class} class{?es} in the model."),
+               {n_class} class{?es} in the model."
+        ),
         call = call
       )
     }
@@ -274,9 +284,11 @@ check_stan_args <- function(name, args, text, n_class, call = caller_env()) {
   dist <- stan_distributions()[[name]]
   if (length(args) != length(dist$positive)) {
     cli::cli_abort(
-      c("The prior {.val {text}} is not valid.",
+      c(
+        "The prior {.val {text}} is not valid.",
         i = "{.val {name}} must have {length(dist$positive)} argument{?s},
-             not {length(args)}."),
+             not {length(args)}."
+      ),
       call = call
     )
   }
@@ -289,11 +301,13 @@ check_stan_args <- function(name, args, text, n_class, call = caller_env()) {
   }
   if (!good) {
     cli::cli_abort(
-      c("The prior {.val {text}} is not valid.",
+      c(
+        "The prior {.val {text}} is not valid.",
         i = "The arguments are outside of the values allowed for
              {.val {name}}.",
         i = "In {.pkg Stan}, dividing two integers drops the remainder (e.g.,
-             {.code 1/2} is 0). Use {.code 1.0/2} for decimal division."),
+             {.code 1/2} is 0). Use {.code 1.0/2} for decimal division."
+      ),
       call = call
     )
   }
@@ -313,8 +327,13 @@ check_stan_args <- function(name, args, text, n_class, call = caller_env()) {
 #'
 #' @returns A numeric vector of length `n`.
 #' @noRd
-sample_prior <- function(n, prior, lower = -Inf, upper = Inf,
-                         call = caller_env()) {
+sample_prior <- function(
+  n,
+  prior,
+  lower = -Inf,
+  upper = Inf,
+  call = caller_env()
+) {
   dist <- stan_distributions()[[prior$name]]
   args <- unlist(prior$args)
 
@@ -328,9 +347,11 @@ sample_prior <- function(n, prior, lower = -Inf, upper = Inf,
 
   if (!(prob[2] > prob[1])) {
     cli::cli_abort(
-      c("Can't generate parameters from the prior {.val {prior$text}}.",
+      c(
+        "Can't generate parameters from the prior {.val {prior$text}}.",
         x = "The prior has no probability between the bounds of the parameter
-             ({lower} and {upper})."),
+             ({lower} and {upper})."
+      ),
       call = call
     )
   }

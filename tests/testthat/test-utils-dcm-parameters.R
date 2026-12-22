@@ -5,8 +5,10 @@ test_that("parameters match the stan code", {
   for (meas in names(measurement_models())) {
     for (strc in names(structural_models())) {
       info <- paste(meas, strc)
-      spec <- test_spec(measurement_models()[[meas]],
-                        structural_models()[[strc]])
+      spec <- test_spec(
+        measurement_models()[[meas]],
+        structural_models()[[strc]]
+      )
       params <- dcm_parameters(spec)
 
       # priors are defined for every parameter in the model
@@ -23,8 +25,11 @@ test_that("parameters match the stan code", {
       )
 
       # bounds are as declared in the model
-      code <- grep("^(array\\[.*\\] )?real", stan_block(spec, "parameters"),
-                   value = TRUE)
+      code <- grep(
+        "^(array\\[.*\\] )?real",
+        stan_block(spec, "parameters"),
+        value = TRUE
+      )
       name <- gsub("^.* ([^ ]+);$", "\\1", code)
       bound <- gsub("^(array\\[.*\\] )?real(<(.*)>)? .*$", "\\3", code)
       stan_bound <- bound[match(gsub("\\[.*$", "", params$coefficient), name)]
@@ -62,8 +67,11 @@ test_that("parameters are linked to items and attributes", {
 
   # without an item identifier
   params <- dcm_parameters(
-    test_spec(dcmstan::ncrum(), qmatrix = test_qmatrix()[, -1],
-              identifier = NULL)
+    test_spec(
+      dcmstan::ncrum(),
+      qmatrix = test_qmatrix()[, -1],
+      identifier = NULL
+    )
   )
   expect_equal(nrow(row("rstar_5_2")), 0)
   expect_equal(row("rstar_5_3")$item, "5")
@@ -87,10 +95,18 @@ test_that("priors for coefficients take precedence over types", {
   spec <- test_spec(
     priors = c(
       dcmstan::prior("normal(0, 1)", type = "intercept"),
-      dcmstan::prior("normal(5, 1)", type = "intercept", coefficient = "l2_0",
-                     lower_bound = 4),
-      dcmstan::prior("lognormal(0, 1)", type = "maineffect", lower_bound = -2,
-                     upper_bound = 3),
+      dcmstan::prior(
+        "normal(5, 1)",
+        type = "intercept",
+        coefficient = "l2_0",
+        lower_bound = 4
+      ),
+      dcmstan::prior(
+        "lognormal(0, 1)",
+        type = "maineffect",
+        lower_bound = -2,
+        upper_bound = 3
+      ),
       dcmstan::prior("dirichlet(rep_vector(9, C))", type = "structural")
     )
   )
@@ -106,8 +122,11 @@ test_that("priors for coefficients take precedence over types", {
   spec <- test_spec(
     priors = c(
       dcmstan::prior("dirichlet(rep_vector(9, C))", type = "structural"),
-      dcmstan::prior("dirichlet(rep_vector(2, C))", type = "structural",
-                     coefficient = "Vc")
+      dcmstan::prior(
+        "dirichlet(rep_vector(2, C))",
+        type = "structural",
+        coefficient = "Vc"
+      )
     )
   )
   params <- dcm_parameters(spec)
@@ -136,8 +155,14 @@ test_that("draws meet the constraints in the stan code", {
   skip_if_no_dcmstan()
   set.seed(1213)
 
-  for (strc in c("hdcm_chain", "hdcm_converge", "hdcm_diverge", "bayesnet",
-                 "bayesnet_converge", "loglinear")) {
+  for (strc in c(
+    "hdcm_chain",
+    "hdcm_converge",
+    "hdcm_diverge",
+    "bayesnet",
+    "bayesnet_converge",
+    "loglinear"
+  )) {
     spec <- test_spec(dcmstan::lcdm(), structural_models()[[strc]])
     draws <- draw_parameters(dcm_parameters(spec), n = 200)
     values <- draws$values[, colnames(draws$values) != "Vc"]
@@ -161,8 +186,10 @@ test_that("main effects and interactions follow their joint distribution", {
   skip_if_no_dcmstan()
   set.seed(1213)
 
-  spec <- test_spec(qmatrix = test_qmatrix(2),
-                    structural = dcmstan::independent())
+  spec <- test_spec(
+    qmatrix = test_qmatrix(2),
+    structural = dcmstan::independent()
+  )
   draws <- draw_parameters(dcm_parameters(spec), n = 1e5)$values
 
   # numerically integrate over both main effects. each combination is weighted
@@ -173,12 +200,21 @@ test_that("main effects and interactions follow their joint distribution", {
   weight <- pnorm(smallest / 2)
   interaction <- 2 * dnorm(smallest / 2) / weight
 
-  expect_equal(mean(log(draws[, "l3_11"])), weighted.mean(log(grid$x), weight),
-               tolerance = 0.05)
-  expect_equal(mean(pmin(draws[, "l3_11"], draws[, "l3_12"])),
-               weighted.mean(smallest, weight), tolerance = 0.02)
-  expect_equal(mean(draws[, "l3_212"]), weighted.mean(interaction, weight),
-               tolerance = 0.02)
+  expect_equal(
+    mean(log(draws[, "l3_11"])),
+    weighted.mean(log(grid$x), weight),
+    tolerance = 0.05
+  )
+  expect_equal(
+    mean(pmin(draws[, "l3_11"], draws[, "l3_12"])),
+    weighted.mean(smallest, weight),
+    tolerance = 0.02
+  )
+  expect_equal(
+    mean(draws[, "l3_212"]),
+    weighted.mean(interaction, weight),
+    tolerance = 0.02
+  )
 
   # parameters that aren't part of the constraint follow the prior
   draws <- draws[1:5000, ]
@@ -194,8 +230,10 @@ test_that("class probabilities follow the dirichlet prior", {
   spec <- test_spec(
     dcmstan::dina(),
     qmatrix = test_qmatrix(2),
-    priors = dcmstan::prior_string("dirichlet([1, 2, 3, 4]')",
-                                   type = "structural")
+    priors = dcmstan::prior_string(
+      "dirichlet([1, 2, 3, 4]')",
+      type = "structural"
+    )
   )
   draws <- draw_parameters(dcm_parameters(spec), n = 1e4)
   expect_equal(colMeans(draws$Vc), 1:4 / 10, tolerance = 0.02)
@@ -220,6 +258,8 @@ test_that("priors that can't meet the constraints give an error", {
   spec <- test_spec(
     priors = dcmstan::prior("normal(-50, 1)", type = "interaction")
   )
-  expect_error(draw_parameters(dcm_parameters(spec), n = 1),
-               "Can't generate parameters that meet the constraints")
+  expect_error(
+    draw_parameters(dcm_parameters(spec), n = 1),
+    "Can't generate parameters that meet the constraints"
+  )
 })
