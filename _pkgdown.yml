@@ -10,6 +10,7 @@ development:
 reference:
 - title: Real data sets
   contents:
+  - aced
   - dlm
   - ecpe
   - fraction

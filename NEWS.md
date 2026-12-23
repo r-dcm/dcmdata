@@ -1,5 +1,9 @@
 # dcmdata (development version)
 
+* Added new data from the Adaptive Content with Evidence-Based Diagnosis (ACED)
+  evaluation study: `aced_data`, `aced_qmatrix`, `aced_mini_qmatrix`,
+  `aced_students` (#3).
+
 * Added new data from the Dynamic Learning Maps (DLM) alternate assessment:
   `dlm_data`, `dlm_qmatrix`, `dlm_students`.
 
