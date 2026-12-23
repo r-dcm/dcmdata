@@ -53,6 +53,7 @@ For more information on each data set, see the linked reference pages.
 
 ### Real data sets
 
+* [DLM](https://dcmdata.r-dcm.org/reference/ecpe.html): Assessment data from the Dynamic Learning Maps alternate assessment, as described in [Thompson and Nash (2022)](https://doi.org/10.3389/feduc.2021.714736).
 * [ECPE](https://dcmdata.r-dcm.org/reference/ecpe.html): Assessment data from the Examination for the Certificate of Proficiency in English, as described in [Templin and Hoffman (2013)](https://doi.org/10.1111/emip.12010).
 * [Fraction](https://dcmdata.r-dcm.org/reference/fraction.html): The fraction subtraction data described by [Tatsuoka (2002)](https://doi.org/10.1111/1467-9876.00272).
 * [MCMI](https://dcmdata.r-dcm.org/reference/mcmi.html): Psychological assessment data from the Millon Clinical Multiaxial Inventory-III, as described in [Rossi et al. (2010)](https://doi.org/10.1521/pedi.2010.24.1.128).
