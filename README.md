@@ -52,7 +52,11 @@ linked reference pages.
 
 ### Real data sets
 
-- [DLM](https://dcmdata.r-dcm.org/reference/ecpe.html): Assessment data
+- [ACED](https://dcmdata.r-dcm.org/reference/aced.html): Assessment data
+  on geometric sequences from the Adaptive Content with Evidence-Based
+  Diagnosis system, as described in [Shute et
+  al. (2008)](https://doi.org/10.3233/IRG-2008-18%284%2902).
+- [DLM](https://dcmdata.r-dcm.org/reference/dlm.html): Assessment data
   from the Dynamic Learning Maps alternate assessment, as described in
   [Thompson and Nash (2022)](https://doi.org/10.3389/feduc.2021.714736).
 - [ECPE](https://dcmdata.r-dcm.org/reference/ecpe.html): Assessment data
