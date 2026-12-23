@@ -1,7 +1,7 @@
 library(tidyverse)
 library(here)
 
-# format original data----------------------------------------------------------
+# format original data ---------------------------------------------------------
 library(glue)
 devtools::load_all()
 
@@ -44,7 +44,7 @@ pie |>
   relocate(student, task, .before = 1) |>
   write_csv(here("data-raw", "data-files", "pie.csv"))
 
-# create data-------------------------------------------------------------------
+# create data ------------------------------------------------------------------
 pie <- read_csv(here("data-raw", "data-files", "pie.csv")) |>
   mutate(
     time = factor(time, levels = c("ft", "baseline", "midway", "end_of_unit")),

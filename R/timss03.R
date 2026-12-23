@@ -55,7 +55,7 @@
 #'   (2013). *Hierarchical cognitive diagnostic analysis for TIMSS 2003
 #'   mathematics* (Research Report No. 35). University of Iowa, Center for
 #'   Advanced Studies in Measurement and Assessment.
-#'   \url{https://education.uiowa.edu/sites/education.uiowa.edu/files/2022-10/casma-research-report-35.pdf}
+#'   \url{https://education.uiowa.edu/sites/education.uiowa.edu/files/2026-04/casma-research-report-35-archived.pdf}
 #' @rdname timss03
 #' @aliases timss03
 "timss03_data"

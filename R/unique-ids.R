@@ -54,8 +54,10 @@ generate_ids <- function(n, characters, prop_numeric = 1, n_attempt = n * 3) {
       iter <- iter + 1
       test_id <- paste(
         sample(
-          c(sample(0:9, size = numbr, replace = TRUE),
-            sample(c(letters, LETTERS), size = alpha, replace = TRUE)),
+          c(
+            sample(0:9, size = numbr, replace = TRUE),
+            sample(c(letters, LETTERS), size = alpha, replace = TRUE)
+          ),
           size = characters,
           replace = FALSE
         ),
@@ -75,8 +77,10 @@ generate_ids <- function(n, characters, prop_numeric = 1, n_attempt = n * 3) {
 
   if (any(vapply(ids, nchar, integer(1)) < characters)) {
     cli::cli_abort(
-      message = paste("Not enough unqiue identifiers found for the {.val {n}}",
-                      "that were requested"),
+      message = paste(
+        "Not enough unqiue identifiers found for the {.val {n}}",
+        "that were requested"
+      ),
       footer = cli::format_message(
         c(i = "Try increasing the number of {.arg characters}.")
       ),

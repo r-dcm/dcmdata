@@ -10,6 +10,8 @@ development:
 reference:
 - title: Real data sets
   contents:
+  - aced
+  - dlm
   - ecpe
   - fraction
   - mdm
@@ -25,7 +27,9 @@ reference:
 
 - title: Tools for simulating data
   contents:
+  - generate_dcm_data
   - generate_ids
+  - generate_qmatrix
   - log_odds
 
 news:
