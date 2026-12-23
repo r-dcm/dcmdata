@@ -323,49 +323,26 @@ scrape_year_new <- function(year, n_albums = 200) {
     )
 }
 
-
-library(billboard)
-
-access_token <- get_spotify_access_token()
-playlists <- c(
-  "Hot Hits USA" = "37i9dQZF1DX0kbJZpiYdZl",
-  "Today's Top Hits" = "37i9dQZF1DXcBWIGoYBM5M",
-  "Top Hits of 2024" = "774kUuKDzLa8ieaSmi8IfS",
-  "Top Hits of 2023" = "6unJBM7ZGitZYFJKkO0e4P",
-  "Top Hits of 2022" = "56r5qRUv3jSxADdmBkhcz7",
-  "Top Hits of 2021" = "5GhQiRkGuqzpWZSE7OU4Se",
-  "Top Hits of 2020" = "2fmTTbBkXi8pewbUvG3CeZ",
-  "Top Hits of 2019" = "37i9dQZF1DWVRSukIED0e9",
-  "Top Hits of 2018" = "5l771HfZDqlBsDFQzO0431",
-  "Top Hits of 2017" = "0cNzbPLBSPIFUrJkqxkmUw",
-  "Top Hits of 2016" = "0MvxEHiGaSFsKXry6Vjvb1",
-  "Top Hits of 2015" = "4xYPZBwLtndo3MqjM0kMz1",
-  "Top Hits of 2014" = "5oN9E0LneOjbrYkGrZmUc9",
-  "Top Hits of 2013" = "1pQPyEwAz8Vs5ebAZY6y4G",
-  "Top Hits of 2012" = "0rZUzeYjHNvHQhgMkq5C9W",
-  "Top Hits of 2011" = "45yWuxLgXRJD3HnhOVZ3xz",
-  "Top Hits of 2010" = "07lujzK1sKPxqzZqBq5ANi",
-  "All Out 2000s" = "37i9dQZF1DX4o1oenSJRJd",
-  "All Out 2010s" = "37i9dQZF1DX5Ejj0EkURtP"
-)
-
-albums <- map_dfr(playlists, \(x) {
-  tracks <- get_playlist(playlist_id = x)
-
-  tibble(
-    album = tracks$tracks$items$track.album.name,
-    artist = tracks$tracks$items$track.album.artists,
-    type = tracks$tracks$items$track.album.album_type
-  ) |>
-    filter(type == "album") |>
-    select(-type) |>
-    unnest(artist) |>
-    select(album, artist = name)
+billboard <- map(2010:2022, \(x) {
+  scrape_year_old(x) |>
+    filter(Released == x)
 }) |>
-  summarize(artist = paste(unique(artist), collapse = ","), .by = album) |>
-  filter(!str_detect(artist, "Taylor Swift")) |>
-  anti_join(resp_albums, join_by(album == era)) |>
-  distinct()
+  list_rbind()
+
+bsa <- map(2023:2025, \(x) {
+  scrape_year_new(x) |>
+    filter(Released == x) |>
+    semi_join(billboard, join_by(Artist))
+}) |>
+  list_rbind()
+
+albums <- bind_rows(billboard, bsa) |>
+  filter(!str_detect(Artist, "[^ -~]"), !str_detect(Artist, "Taylor Swift")) |>
+  distinct() |>
+  select(artist = Artist, album = Album) |>
+  distinct() |>
+  add_count(album) |>
+  filter(n == 1)
 
 taylor_data <- example_dat |>
   mutate(
@@ -376,108 +353,15 @@ taylor_data <- example_dat |>
   mutate(album = case_when(is.na(ts_alb) ~ album, !is.na(ts_alb) ~ ts_alb)) |>
   select(-resp_id, -ts_alb) |>
   mutate(
-    album = factor(album, levels = c(resp_albums$album, sample(albums$album)))
-  ) |>
-  arrange(album) |>
-  mutate(album = as.character(album)) |>
-  write_rds(here("data", "taylor-data.rds"))
-
-taylor_qmatrix <- qmatrix |>
-  rename(songwriting = att1, production = att2, vocals = att3) |>
-  write_rds(here("data", "taylor-qmatrix.rds"))
-
-# Taylor models ----------------------------------------------------------------
-taylor_dcm <- measr_dcm(
-  data = taylor_data,
-  qmatrix = taylor_qmatrix,
-  resp_id = "album",
-  type = "lcdm",
-  backend = "cmdstanr",
-  chains = 4,
-  parallel_chains = 4,
-  seed = 121389,
-  iter_warmup = 1000,
-  iter_sampling = 500,
-  file = here("fits", "data", "taylor-lcdm")
-)
-
-# Create final results ---------------------------------------------------------
-popularity <- tribble(
-  ~album_name                     , ~album_uri               ,
-  "Taylor Swift"                  , "7mzrIsaAjnXihW3InKjlC3" ,
-  "Fearless"                      , "43OpbkiiIxJO8ktIB777Nn" ,
-  "Fearless (Taylor's Version)"   , "4hDok0OAJd57SGIT8xuWJH" ,
-  "Speak Now"                     , "5EpMjweRD573ASl7uNiHym" ,
-  "Speak Now (Taylor's Version)"  , "5AEDGbliTTfjOB8TSm1sxt" ,
-  "Red"                           , "1KlU96Hw9nlvqpBPlSqcTV" ,
-  "Red (Taylor's Version)"        , "6kZ42qRrzov54LcAk4onW9" ,
-  "1989"                          , "34OkZVpuzBa9y40DCy0LPR" ,
-  "1989 (Taylor's Version)"       , "64LU4c1nfjz1t4VnGhagcg" ,
-  "reputation"                    , "6DEjYFkNZh67HP7R9PSZvv" ,
-  "Lover"                         , "1NAmidJlEaVgA3MpcPFYGq" ,
-  "folklore"                      , "1pzvBxYgT6OVwJLtHkrdQK" ,
-  "evermore"                      , "6AORtDjduMM3bupSWzbTSG" ,
-  "Midnights"                     , "1fnJ7k0bllNfL1kVdNVW1A" ,
-  "THE TORTURED POETS DEPARTMENT" , "5H7ixXZfsNMGbIE5OBSpcb"
-) |>
-  mutate(
-    popularity = map_int(album_uri, function(.x) {
-      album <- get_album(.x)
-      album$popularity
-    })
-  )
-
-album_meta <- here("figure", "taylor", "eras") |>
-  dir_ls() |>
-  as_tibble() |>
-  rename(img = value) |>
-  mutate(
-    img = str_replace_all(img, "^.*(?=figure)", ""),
-    img = path_file(img),
-    era = path_ext_remove(img),
-    era = str_replace(era, "[0-9]{2}-", ""),
-    era = str_replace_all(era, "-", " "),
-    era = case_when(
-      era %in% c("reputation", "folklore", "evermore") ~
-        era,
-      era == "ttpd" ~ "TTPD",
-      str_detect(era, "tv") ~ str_replace(str_to_title(era), "Tv", "(TV)"),
-      TRUE ~ str_to_title(era)
-    ),
-    album = case_when(
-      str_detect(era, "\\(TV\\)") ~
-        str_replace(era, "TV", "Taylor's Version"),
-      era == "Debut" ~ "Taylor Swift",
-      era == "TTPD" ~ "THE TORTURED POETS DEPARTMENT",
-      TRUE ~ era
+    album = factor(
+      album,
+      levels = c(taylor::album_levels, sample(albums$album))
     )
   ) |>
-  relocate(img, .after = last_col()) |>
-  left_join(select(popularity, -album_uri), join_by(album == album_name)) |>
-  left_join(select(taylor_albums, -ep), join_by(album == album_name)) |>
-  relocate(album_release, .after = album)
+  arrange(album) |>
+  mutate(album = as.character(album))
 
-predict(taylor_dcm, summary = FALSE) |>
-  pluck("attribute_probabilities") |>
-  mutate(across(where(posterior::is_rvar), posterior::E)) |>
-  semi_join(resp_albums, join_by(album)) |>
-  mutate(across(where(is.double), \(x) {
-    case_when(x < 0.5 ~ 0L, x >= 0.5 ~ 1L)
-  })) |>
-  left_join(
-    select(resp_albums, album, era, songwriting:vocals, theta),
-    join_by(album, songwriting, production, vocals)
-  ) |>
-  relocate(era, .after = album) |>
-  left_join(album_meta, join_by(era, album)) |>
-  select(
-    album,
-    era,
-    album_release,
-    img,
-    songwriting:vocals,
-    popularity:user_score,
-    theta
-  ) |>
-  arrange(album_release) |>
-  write_rds(here("data", "taylor-results.rds"))
+taylor_qmatrix <- qmatrix |>
+  rename(songwriting = att1, production = att2, vocals = att3)
+
+use_data(taylor_data, taylor_qmatrix, overwrite = TRUE)
