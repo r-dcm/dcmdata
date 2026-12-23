@@ -13,7 +13,7 @@
 response data from the initial field test with 172 rows and 16 variables.
 \itemize{
 \item \code{student}: Respondent identifier.
-\item \code{00592}-\code{88063}: Dichotomous item responses to the 16 PIE items for the
+\item \code{00592}-\code{88063}: Dichotomous item responses to the 15 PIE items for the
 5.RA.A.1b learning pathway.
 }
 
@@ -25,9 +25,9 @@ made up of 15 rows and 4 variables.
 \itemize{
 \item \code{task}: Item identifier, corresponds to \code{00592}-\code{88063} in
 \code{pie_ft_data}.
-\item \code{L1}, \code{L2}, and \code{L2}: Dichotomous indicator for whether or not the level is
+\item \code{L1}, \code{L2}, and \code{L3}: Dichotomous indicator for whether or not the level is
 measured by each item. A value of \code{1} indicates the level is measured by
-the item and a value of \code{0} indicates the level is not measured by the
+the item, and a value of \code{0} indicates the level is not measured by the
 item.
 }
 
@@ -49,7 +49,7 @@ made up of 17 rows and 4 variables.
 \itemize{
 \item \code{task}: Item identifier, corresponds to \code{00592}-\code{63088} in
 \code{pie_pilot_data}.
-\item \code{L1}, \code{L2}, and \code{L2}: Dichotomous indicator for whether or not the level is
+\item \code{L1}, \code{L2}, and \code{L3}: Dichotomous indicator for whether or not the level is
 measured by each item. A value of \code{1} indicates the level is measured by
 the item and a value of \code{0} indicates the level is not measured by the
 item.
