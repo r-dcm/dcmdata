@@ -2,6 +2,11 @@
 
 ## Real data sets
 
+- [`aced_data`](https://dcmdata.r-dcm.org/dev/reference/aced.md)
+  [`aced_qmatrix`](https://dcmdata.r-dcm.org/dev/reference/aced.md)
+  [`aced_mini_qmatrix`](https://dcmdata.r-dcm.org/dev/reference/aced.md)
+  [`aced_students`](https://dcmdata.r-dcm.org/dev/reference/aced.md) :
+  Adaptive content with evidence-based diagnosis (ACED)
 - [`dlm_data`](https://dcmdata.r-dcm.org/dev/reference/dlm.md)
   [`dlm_qmatrix`](https://dcmdata.r-dcm.org/dev/reference/dlm.md)
   [`dlm_students`](https://dcmdata.r-dcm.org/dev/reference/dlm.md) :
