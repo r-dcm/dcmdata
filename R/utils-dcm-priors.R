@@ -178,7 +178,7 @@ parse_stan_prior <- function(x, n_class, call = caller_env()) {
   list(name = name, args = args, text = x)
 }
 
-#' Convert 'Stan' syntax to syntax that can be parsed by R
+#' Convert 'Stan' syntax to syntax that can be parsed by 'R'
 #'
 #' Vectors (`[1, 2]'`) and arrays (`{1, 2}`) are converted to a `.vector()`
 #' call. Integers are explicitly marked, because 'Stan' uses integer division
@@ -372,6 +372,7 @@ sample_prior <- function(
 #' @param n The number of values to generate.
 #' @param alpha The concentration parameters of the Dirichlet distribution.
 #'
+#' @concept Dirichlet
 #' @returns A numeric matrix with `n` rows and one column for each `alpha`.
 #' @noRd
 sample_dirichlet <- function(n, alpha) {

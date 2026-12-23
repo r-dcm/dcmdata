@@ -63,6 +63,8 @@ dcm_parameters <- function(dcm_spec, call = caller_env()) {
 }
 
 #' Identify the attribute that is predicted by a Bayesian network parameter
+#'
+#' @concept Bayesian
 #' @noRd
 bayesnet_child <- function(coefficient, type) {
   pattern <- "^g([0-9]+)_[0-9]+$"
@@ -284,6 +286,7 @@ draw_parameters <- function(params, n, call = caller_env()) {
 #'   constraints.
 #' @param call The environment to report in error messages.
 #'
+#' @concept Bayesian
 #' @returns A matrix with `n` rows and one column per parameter.
 #' @noRd
 draw_joint <- function(params, n, min_rate = 1e-6, call = caller_env()) {

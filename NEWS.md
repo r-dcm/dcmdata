@@ -1,5 +1,8 @@
 # dcmdata (development version)
 
+* Added new data from the Dynamic Learning Maps (DLM) alternate assessment:
+  `dlm_data`, `dlm_qmatrix`, `dlm_students`.
+
 * New `generate_dcm_data()` generates simulated data sets from a
   `dcmstan::dcm_specify()` model specification. Parameter values are drawn from
   the prior distributions in the specification, and are returned with the data.
