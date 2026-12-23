@@ -2,6 +2,9 @@
 
 ## dcmdata (development version)
 
+- Added new data from the Dynamic Learning Maps (DLM) alternate
+  assessment: `dlm_data`, `dlm_qmatrix`, `dlm_students`.
+
 - New
   [`generate_dcm_data()`](https://dcmdata.r-dcm.org/dev/reference/generate_dcm_data.md)
   generates simulated data sets from a

@@ -2,6 +2,10 @@
 
 ## Real data sets
 
+- [`dlm_data`](https://dcmdata.r-dcm.org/dev/reference/dlm.md)
+  [`dlm_qmatrix`](https://dcmdata.r-dcm.org/dev/reference/dlm.md)
+  [`dlm_students`](https://dcmdata.r-dcm.org/dev/reference/dlm.md) :
+  Dynamic Learning Maps (DLM) alternate assessment
 - [`ecpe_data`](https://dcmdata.r-dcm.org/dev/reference/ecpe.md)
   [`ecpe_qmatrix`](https://dcmdata.r-dcm.org/dev/reference/ecpe.md) :
   Examination for the certificate of proficiency in English (ECPE)

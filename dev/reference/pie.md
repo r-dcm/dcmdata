@@ -36,7 +36,7 @@ and 16 variables.
 
 - `student`: Respondent identifier.
 
-- `00592`-`88063`: Dichotomous item responses to the 16 PIE items for
+- `00592`-`88063`: Dichotomous item responses to the 15 PIE items for
   the 5.RA.A.1b learning pathway.
 
 `pie_ft_qmatrix` is a
@@ -49,9 +49,9 @@ made up of 15 rows and 4 variables.
 - `task`: Item identifier, corresponds to `00592`-`88063` in
   `pie_ft_data`.
 
-- `L1`, `L2`, and `L2`: Dichotomous indicator for whether or not the
+- `L1`, `L2`, and `L3`: Dichotomous indicator for whether or not the
   level is measured by each item. A value of `1` indicates the level is
-  measured by the item and a value of `0` indicates the level is not
+  measured by the item, and a value of `0` indicates the level is not
   measured by the item.
 
 `pie_pilot_data` is a
@@ -77,7 +77,7 @@ made up of 17 rows and 4 variables.
 - `task`: Item identifier, corresponds to `00592`-`63088` in
   `pie_pilot_data`.
 
-- `L1`, `L2`, and `L2`: Dichotomous indicator for whether or not the
+- `L1`, `L2`, and `L3`: Dichotomous indicator for whether or not the
   level is measured by each item. A value of `1` indicates the level is
   measured by the item and a value of `0` indicates the level is not
   measured by the item.

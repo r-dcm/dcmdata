@@ -31,6 +31,9 @@ linked reference pages.
 
 ### Real data sets
 
+- [DLM](https://dcmdata.r-dcm.org/reference/ecpe.html): Assessment data
+  from the Dynamic Learning Maps alternate assessment, as described in
+  [Thompson and Nash (2022)](https://doi.org/10.3389/feduc.2021.714736).
 - [ECPE](https://dcmdata.r-dcm.org/reference/ecpe.html): Assessment data
   from the Examination for the Certificate of Proficiency in English, as
   described in [Templin and Hoffman

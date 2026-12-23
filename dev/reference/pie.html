@@ -94,7 +94,7 @@ administration.</p>
     <h2 id="format">Format<a class="anchor" aria-label="anchor" href="#format"></a></h2>
     <p><code>pie_ft_data</code> is a <a href="https://tibble.tidyverse.org/reference/tibble-package.html" class="external-link">tibble</a> containing PIE
 response data from the initial field test with 172 rows and 16 variables.</p><ul><li><p><code>student</code>: Respondent identifier.</p></li>
-<li><p><code>00592</code>-<code>88063</code>: Dichotomous item responses to the 16 PIE items for the
+<li><p><code>00592</code>-<code>88063</code>: Dichotomous item responses to the 15 PIE items for the
 5.RA.A.1b learning pathway.</p></li>
 </ul><p><code>pie_ft_qmatrix</code> is a <a href="https://tibble.tidyverse.org/reference/tibble-package.html" class="external-link">tibble</a> that
 identifies which levels of the learning pathway are measured by each PIE
@@ -102,9 +102,9 @@ item. The PIE field test utilized 15 items to measure the 3 levels in the
 5.RA.A.1b pathway. The <code>pie_ft_qmatrix</code> correspondingly is
 made up of 15 rows and 4 variables.</p><ul><li><p><code>task</code>: Item identifier, corresponds to <code>00592</code>-<code>88063</code> in
 <code>pie_ft_data</code>.</p></li>
-<li><p><code>L1</code>, <code>L2</code>, and <code>L2</code>: Dichotomous indicator for whether or not the level is
+<li><p><code>L1</code>, <code>L2</code>, and <code>L3</code>: Dichotomous indicator for whether or not the level is
 measured by each item. A value of <code>1</code> indicates the level is measured by
-the item and a value of <code>0</code> indicates the level is not measured by the
+the item, and a value of <code>0</code> indicates the level is not measured by the
 item.</p></li>
 </ul><p><code>pie_pilot_data</code> is a <a href="https://tibble.tidyverse.org/reference/tibble-package.html" class="external-link">tibble</a> containing PIE
 response data from the pilot administration with 2,370 rows and 19 variables.</p><ul><li><p><code>student</code>: Respondent identifier.</p></li>
@@ -118,7 +118,7 @@ item. The PIE pilot utilized 17 items to measure the 3 levels in the
 5.RA.A.1b pathway. The <code>pie_pilot_qmatrix</code> correspondingly is
 made up of 17 rows and 4 variables.</p><ul><li><p><code>task</code>: Item identifier, corresponds to <code>00592</code>-<code>63088</code> in
 <code>pie_pilot_data</code>.</p></li>
-<li><p><code>L1</code>, <code>L2</code>, and <code>L2</code>: Dichotomous indicator for whether or not the level is
+<li><p><code>L1</code>, <code>L2</code>, and <code>L3</code>: Dichotomous indicator for whether or not the level is
 measured by each item. A value of <code>1</code> indicates the level is measured by
 the item and a value of <code>0</code> indicates the level is not measured by the
 item.</p></li>
