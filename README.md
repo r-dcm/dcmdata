@@ -96,6 +96,9 @@ linked reference pages.
   based on the Diagnostic Teachers’ Multiplicative Reasoning assessment,
   described in [Bradshaw et
   al. (2014)](https://doi.org/10.1111/emip.12020).
+- [Taylor](https://dcmdata.r-dcm.org/reference/taylor.html): A data set
+  of simulated evaluations of the songwriting, production, and vocals on
+  Taylor Swift albums and albums by other artists.
 
 ## Generating data
 

@@ -9,13 +9,28 @@ library(fs)
 attributes <- 3
 items_per_att <- 7
 single_att_items <- 2
-sample_size <- 500
+sample_size <- 913
 
 set.seed(121389)
 
 # Functions --------------------------------------------------------------------
 logit <- function(x) log(x / (1 - x))
 inv_logit <- function(x) exp(x) / (1 + exp(x))
+
+# choose the respondent closest to each target theta, without assigning the same
+# respondent to multiple albums. Targets are filled from lowest to highest so
+# that albums with the same profile keep their relative order.
+select_respondents <- function(resp, target) {
+  selected <- vector("list", length(target))
+  used <- integer()
+  for (i in order(target)) {
+    selected[[i]] <- resp[[i]] |>
+      filter(!resp_id %in% used) |>
+      slice_min(order_by = abs(theta - target[i]), n = 1, with_ties = FALSE)
+    used <- c(used, selected[[i]]$resp_id)
+  }
+  selected
+}
 
 # Generate Q-matrix ------------------------------------------------------------
 possible_items <- create_profiles(attributes) |>
@@ -102,18 +117,18 @@ item_params <- bind_rows(intercepts, maineffects, interactions) |>
   arrange(item_id)
 
 # Generate profiles ------------------------------------------------------------
-profiles <- create_profiles(attributes) |>
+true_profiles <- create_profiles(attributes) |>
   slice_sample(n = sample_size, replace = TRUE) |>
   rowid_to_column(var = "resp_id")
 
 # Generate data ----------------------------------------------------------------
-prof_profiles <- profiles |>
+prof_profiles <- true_profiles |>
   select(-resp_id) |>
   model_matrix(~ .^2) |>
   rowid_to_column(var = "resp_id")
 
 example_dat <- expand_grid(
-  resp_id = seq_len(nrow(profiles)),
+  resp_id = seq_len(nrow(true_profiles)),
   item_id = seq_len(nrow(qmatrix))
 ) |>
   left_join(prof_profiles, by = join_by(resp_id)) |>
@@ -149,7 +164,8 @@ initial_dcm <- dcm_estimate(
   seed = 121389,
   iter_warmup = 1500,
   iter_sampling = 500,
-  file = here("data-raw", "fits", "taylor-initial-lcdm")
+  file = here("data-raw", "fits", "taylor-initial-lcdm"),
+  file_refit = "on_change"
 )
 
 ## IRT
@@ -180,8 +196,11 @@ dcm_profile <- score(initial_dcm, summary = FALSE) |>
   mutate(across(where(posterior::is_rvar), posterior::E)) |>
   mutate(across(where(is.double), \(x) case_when(x < 0.5 ~ 0L, x >= 0.5 ~ 1L)))
 
+# only keep respondents whose estimated profile matches their true profile, so
+# that the target, estimated, and true profiles are the same for all albums
 profiles <- dcm_profile |>
   mutate(resp_id = as.integer(as.character(resp_id))) |>
+  semi_join(true_profiles, join_by(resp_id, att1, att2, att3)) |>
   left_join(irt_theta, join_by(resp_id)) |>
   nest(resp = c(resp_id, theta)) |>
   mutate(
@@ -238,10 +257,7 @@ resp_albums <- tribble(
     join_by(songwriting == att1, production == att2, vocals == att3)
   ) |>
   mutate(
-    selection = map2(resp, target_theta, \(r, t) {
-      r |>
-        slice_min(order_by = abs(theta - t), n = 1, with_ties = FALSE)
-    })
+    selection = select_respondents(resp, target_theta)
   ) |>
   unnest(selection) |>
   select(
@@ -362,6 +378,7 @@ taylor_data <- example_dat |>
   mutate(album = as.character(album))
 
 taylor_qmatrix <- qmatrix |>
-  rename(songwriting = att1, production = att2, vocals = att3)
+  rename(songwriting = att1, production = att2, vocals = att3) |>
+  mutate(item = as.character(row_number()), .before = 1)
 
 use_data(taylor_data, taylor_qmatrix, overwrite = TRUE)
