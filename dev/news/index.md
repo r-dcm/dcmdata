@@ -2,6 +2,9 @@
 
 ## dcmdata (development version)
 
+- Added new simulated data of Taylor Swift album evaluations:
+  `taylor_data`, `taylor_qmatrix`.
+
 - Added new data from the Adaptive Content with Evidence-Based Diagnosis
   (ACED) evaluation study: `aced_data`, `aced_qmatrix`,
   `aced_mini_qmatrix`, `aced_students`

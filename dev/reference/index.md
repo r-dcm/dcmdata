@@ -51,6 +51,9 @@
   [`dtmr_true_profiles`](https://dcmdata.r-dcm.org/dev/reference/dtmr.md)
   [`dtmr_true_items`](https://dcmdata.r-dcm.org/dev/reference/dtmr.md) :
   Diagnosing teachers' multiplicative reasoning (DTMR)
+- [`taylor_data`](https://dcmdata.r-dcm.org/dev/reference/taylor.md)
+  [`taylor_qmatrix`](https://dcmdata.r-dcm.org/dev/reference/taylor.md)
+  : Taylor Swift album evaluations
 
 ## Tools for simulating data
 

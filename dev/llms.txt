@@ -75,6 +75,9 @@ linked reference pages.
   based on the Diagnostic Teachers’ Multiplicative Reasoning assessment,
   described in [Bradshaw et
   al. (2014)](https://doi.org/10.1111/emip.12020).
+- [Taylor](https://dcmdata.r-dcm.org/reference/taylor.html): A data set
+  of simulated evaluations of the songwriting, production, and vocals on
+  Taylor Swift albums and albums by other artists.
 
 ## Generating data
 
@@ -261,6 +264,9 @@ contributing to this project, you agree to abide by its terms.
   [`dtmr_true_profiles`](https://dcmdata.r-dcm.org/dev/reference/dtmr.md)
   [`dtmr_true_items`](https://dcmdata.r-dcm.org/dev/reference/dtmr.md) :
   Diagnosing teachers' multiplicative reasoning (DTMR)
+- [`taylor_data`](https://dcmdata.r-dcm.org/dev/reference/taylor.md)
+  [`taylor_qmatrix`](https://dcmdata.r-dcm.org/dev/reference/taylor.md)
+  : Taylor Swift album evaluations
 
 ## Tools for simulating data
 
