@@ -39,6 +39,8 @@ jobs:
             any::tidyverse
             local::.
           needs: lint
+          # use the newest version of measr, from r-universe, instead of CRAN
+          upgrade: 'TRUE'
 
       - name: Lint
         run: lintr::lint_package()
