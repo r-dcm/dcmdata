@@ -1,4 +1,7 @@
 library(tidyverse)
+library(dplyr)
+library(purrr)
+library(stringr)
 library(modelr)
 library(measr)
 library(mirt)
@@ -25,8 +28,12 @@ select_respondents <- function(resp, target) {
   used <- integer()
   for (i in order(target)) {
     selected[[i]] <- resp[[i]] |>
-      filter(!resp_id %in% used) |>
-      slice_min(order_by = abs(theta - target[i]), n = 1, with_ties = FALSE)
+      filter(!.data$resp_id %in% used) |>
+      slice_min(
+        order_by = abs(.data$theta - target[i]),
+        n = 1,
+        with_ties = FALSE
+      )
     used <- c(used, selected[[i]]$resp_id)
   }
   selected
@@ -186,8 +193,8 @@ initial_irt <- mirt(
 )
 
 # Identify albums --------------------------------------------------------------
-irt_theta <- fscores(initial_irt) %>%
-  as_tibble(.name_repair = ~"theta") %>%
+irt_theta <- fscores(initial_irt) |>
+  as_tibble(.name_repair = ~"theta") |>
   rowid_to_column(var = "resp_id") |>
   mutate(theta = as.numeric(theta))
 
@@ -331,8 +338,8 @@ scrape_year_new <- function(year, n_albums = 200) {
 
   pages |>
     list_rbind() |>
-    mutate(across(c(Rank, Released), as.integer)) |>
-    filter(Rank <= n_albums) |>
+    mutate(across(c("Rank", "Released"), as.integer)) |>
+    filter(.data$Rank <= n_albums) |>
     mutate(
       across(where(is.character), str_squish),
       across(where(is.character), str_to_title)
