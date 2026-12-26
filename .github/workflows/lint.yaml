@@ -12,7 +12,8 @@ permissions: read-all
 
 jobs:
   lint:
-    runs-on: ubuntu-latest
+    # measr does not have a binary for ubuntu 26.04 and fails to build from source
+    runs-on: ubuntu-24.04
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
     steps:
