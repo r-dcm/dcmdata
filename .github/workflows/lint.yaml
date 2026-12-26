@@ -24,7 +24,8 @@ jobs:
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: any::lintr, local::.
+          # tidyverse is used in data-raw and needed for object_usage_linter
+          extra-packages: github::r-lib/lintr, any::tidyverse, local::.
           needs: lint
 
       - name: Lint

@@ -24,6 +24,7 @@ reference:
 - title: Simulated data sets
   contents:
   - dtmr
+  - taylor
 
 - title: Tools for simulating data
   contents:

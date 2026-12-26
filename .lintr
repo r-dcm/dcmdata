@@ -10,6 +10,9 @@ exclusions: list(
     ),
     "R/timss03.R" = list(
       line_length_linter = 58
+    ),
+    "data-raw/taylor-single-time.R" = list(
+      commas_linter = Inf
     )
   )
 encoding: "UTF-8"
