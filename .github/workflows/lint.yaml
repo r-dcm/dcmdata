@@ -21,26 +21,12 @@ jobs:
       - uses: r-lib/actions/setup-r@v2
         with:
           use-public-rspm: true
-          extra-repositories: https://r-dcm.r-universe.dev
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          # packages used in data-raw are needed for object_usage_linter
-          extra-packages: |
-            github::r-lib/lintr
-            any::fs
-            any::glue
-            any::here
-            any::measr
-            any::mirt
-            any::modelr
-            any::rvest
-            any::taylor
-            any::tidyverse
-            local::.
+          # tidyverse is used in data-raw and needed for object_usage_linter
+          extra-packages: github::r-lib/lintr, any::tidyverse, local::.
           needs: lint
-          # use the newest version of measr, from r-universe, instead of CRAN
-          upgrade: 'TRUE'
 
       - name: Lint
         run: lintr::lint_package()

@@ -3,11 +3,6 @@ library(dplyr)
 library(purrr)
 library(stringr)
 library(modelr)
-library(measr)
-library(mirt)
-library(taylor)
-library(here)
-library(fs)
 
 attributes <- 3
 items_per_att <- 7
@@ -40,7 +35,7 @@ select_respondents <- function(resp, target) {
 }
 
 # Generate Q-matrix ------------------------------------------------------------
-possible_items <- create_profiles(attributes) |>
+possible_items <- measr::create_profiles(attributes) |>
   rowwise() |>
   filter(between(sum(c_across(everything())), 1, 2)) |>
   ungroup()
@@ -124,7 +119,7 @@ item_params <- bind_rows(intercepts, maineffects, interactions) |>
   arrange(item_id)
 
 # Generate profiles ------------------------------------------------------------
-true_profiles <- create_profiles(attributes) |>
+true_profiles <- measr::create_profiles(attributes) |>
   slice_sample(n = sample_size, replace = TRUE) |>
   rowid_to_column(var = "resp_id")
 
@@ -160,8 +155,8 @@ example_dat <- expand_grid(
 
 # Estimate models --------------------------------------------------------------
 ## DCM
-initial_dcm <- dcm_estimate(
-  dcm_specify(qmatrix = qmatrix),
+initial_dcm <- measr::dcm_estimate(
+  measr::dcm_specify(qmatrix = qmatrix),
   data = example_dat,
   identifier = "resp_id",
   backend = "cmdstanr",
@@ -171,13 +166,13 @@ initial_dcm <- dcm_estimate(
   seed = 121389,
   iter_warmup = 1500,
   iter_sampling = 500,
-  file = here("data-raw", "fits", "taylor-initial-lcdm"),
+  file = here::here("data-raw", "fits", "taylor-initial-lcdm"),
   file_refit = "on_change"
 )
 
 ## IRT
 mirt_type_2pl <- rep("2PL", nrow(qmatrix))
-model_spec_2pl <- mirt.model(
+model_spec_2pl <- mirt::mirt.model(
   paste(
     paste0("F1 = 1-", attributes * items_per_att),
     paste0("PRIOR = (1-", attributes * items_per_att, ", a1, lnorm, 0, 1),"),
@@ -185,7 +180,7 @@ model_spec_2pl <- mirt.model(
     sep = "\n"
   )
 )
-initial_irt <- mirt(
+initial_irt <- mirt::mirt(
   data = select(example_dat, -resp_id),
   model = model_spec_2pl,
   itemtype = mirt_type_2pl,
@@ -193,12 +188,12 @@ initial_irt <- mirt(
 )
 
 # Identify albums --------------------------------------------------------------
-irt_theta <- fscores(initial_irt) |>
+irt_theta <- mirt::fscores(initial_irt) |>
   as_tibble(.name_repair = ~"theta") |>
   rowid_to_column(var = "resp_id") |>
   mutate(theta = as.numeric(theta))
 
-dcm_profile <- score(initial_dcm, summary = FALSE) |>
+dcm_profile <- measr::score(initial_dcm, summary = FALSE) |>
   pluck("attribute_probabilities") |>
   mutate(across(where(posterior::is_rvar), posterior::E)) |>
   mutate(across(where(is.double), \(x) case_when(x < 0.5 ~ 0L, x >= 0.5 ~ 1L)))
